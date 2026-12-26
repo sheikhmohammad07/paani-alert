@@ -41,11 +41,12 @@ export default function RequestDemoPage() {
       <section className="bg-paper py-16 sm:py-24">
         <div className="mx-auto grid max-w-7xl items-start gap-10 px-5 sm:px-8 lg:grid-cols-[0.8fr_1.2fr] lg:gap-14">
           <div>
-            <Eyebrow icon="play">What you'll see</Eyebrow>
+            <Eyebrow icon="play">What you&apos;ll see</Eyebrow>
             <h2 className="mt-6 font-display text-[clamp(1.9rem,3.6vw,2.7rem)] font-bold leading-[1.12] text-ink">
               A practical tour of{" "}
               <span className="serif-accent text-ocean">the real workflow.</span>
             </h2>
+
             <p className="mt-4 text-[0.96rem] leading-[1.8] text-muted">
               No slides about abstract infrastructure — just the three moments that decide
               how long a water point stays broken.

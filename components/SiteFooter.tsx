@@ -61,7 +61,7 @@ export function SiteFooter() {
         </div>
 
         <div className="flex flex-col gap-4 pt-7 text-[0.8rem] text-white/45 sm:flex-row sm:items-center sm:justify-between">
-          <p>© {new Date().getFullYear()} Paani Alert. A concept for reliable water service.</p>
+          <p>© 2026 Paani Alert. A concept for reliable water service.</p>
           <p className="font-mono text-[0.7rem] uppercase tracking-[0.08em]">
             Saylani first · City ready
           </p>

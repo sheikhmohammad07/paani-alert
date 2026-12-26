@@ -87,10 +87,10 @@ function FieldMap() {
         </svg>
 
         {/* Healthy water point pins */}
-        <MapPin style="left: 16%; top: 38%" tone="done" label="WP-1018" />
-        <MapPin style="left: 72%; top: 22%" tone="done" label="WP-1031" />
-        <MapPin style="left: 84%; top: 56%" tone="progress" label="WP-1039" />
-        <MapPin style="left: 26%; top: 74%" tone="done" label="WP-1004" />
+        <MapPin style={{ left: "16%", top: "38%" }} tone="done" label="WP-1018" />
+        <MapPin style={{ left: "72%", top: "22%" }} tone="done" label="WP-1031" />
+        <MapPin style={{ left: "84%", top: "56%" }} tone="progress" label="WP-1039" />
+        <MapPin style={{ left: "26%", top: "74%" }} tone="done" label="WP-1004" />
 
         {/* Faulty water point with ripple */}
         <div className="absolute left-[47%] top-[42%] -translate-x-1/2 -translate-y-1/2">

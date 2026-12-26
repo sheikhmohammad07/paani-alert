@@ -154,10 +154,16 @@ export function StatusPill({
   );
 }
 
-export function DemoNote({ className = "" }: { className?: string }) {
+export function DemoNote({
+  className = "",
+  children = "Illustrative demo data",
+}: {
+  className?: string;
+  children?: ReactNode;
+}) {
   return (
     <p className={`font-mono text-[0.68rem] uppercase tracking-[0.08em] text-muted/75 ${className}`}>
-      Illustrative demo data
+      {children}
     </p>
   );
 }
