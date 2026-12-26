@@ -20,13 +20,21 @@ const columns = [
       { label: "Request a demo", href: "/request-demo" },
     ],
   },
+  {
+    title: "Account",
+    links: [
+      { label: "Sign in", href: "/login" },
+      { label: "Sign up", href: "/signup" },
+      { label: "Role workspace", href: "/app" },
+    ],
+  },
 ];
 
 export function SiteFooter() {
   return (
     <footer className="bg-deep text-white">
       <div className="mx-auto max-w-7xl px-5 pb-10 pt-16 sm:px-8">
-        <div className="grid gap-12 border-b border-white/12 pb-14 md:grid-cols-[1.4fr_1fr_1fr]">
+        <div className="grid gap-12 border-b border-white/12 pb-14 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
           <div>
             <Logo light />
             <p className="mt-5 max-w-sm text-[0.95rem] leading-[1.75] text-white/65">

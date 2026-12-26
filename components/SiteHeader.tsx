@@ -43,8 +43,22 @@ export function SiteHeader() {
           })}
         </nav>
 
-        <div className="hidden items-center gap-3 lg:flex">
-          <ButtonLink href="/request-demo" variant="primary" icon="arrowUpRight">
+        <div className="hidden items-center gap-2.5 lg:flex">
+          <Link
+            href="/login"
+            className="rounded-full px-3 py-2 text-[0.875rem] font-semibold text-ink/80 transition-colors hover:bg-cream/70 hover:text-ocean"
+          >
+            Sign in
+          </Link>
+          <ButtonLink href="/signup" variant="coral" className="px-4">
+            Sign up
+          </ButtonLink>
+          <ButtonLink
+            href="/request-demo"
+            variant="outline"
+            icon="arrowUpRight"
+            className="hidden px-4 xl:inline-flex"
+          >
             Request a demo
           </ButtonLink>
         </div>
@@ -74,7 +88,15 @@ export function SiteHeader() {
                 <Icon name="arrowRight" size={16} className="text-ocean" />
               </Link>
             ))}
-            <div className="mt-3">
+            <div className="mt-3 grid grid-cols-2 gap-2.5">
+              <ButtonLink href="/login" variant="outline" className="w-full">
+                Sign in
+              </ButtonLink>
+              <ButtonLink href="/signup" variant="coral" className="w-full">
+                Sign up
+              </ButtonLink>
+            </div>
+            <div className="mt-2.5">
               <ButtonLink
                 href="/request-demo"
                 variant="primary"

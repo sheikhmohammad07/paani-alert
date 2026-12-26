@@ -22,7 +22,7 @@ const toneClasses: Record<string, string> = {
 
 export default function NotificationsPage() {
   const [read, setRead] = useState<Record<string, boolean>>(
-    Object.fromEntries(notifications.map((n, i) => [n.title, !n.unread]))
+    Object.fromEntries(notifications.map((n) => [n.title, !n.unread]))
   );
   const [filter, setFilter] = useState<"all" | "unread">("all");
 

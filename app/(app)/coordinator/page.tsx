@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { Icon } from "@/components/Icons";
-import { PageHeader, Panel, Avatar, FaultPhoto, PointStatusBadge } from "@/components/app/AppPrimitives";
+import { PageHeader, Avatar, FaultPhoto, PointStatusBadge } from "@/components/app/AppPrimitives";
 import { statusMeta, technicians, tickets, type Ticket } from "@/lib/mock-data";
 
 const filters = ["All open", "New", "In triage", "Assigned", "Overdue"] as const;
