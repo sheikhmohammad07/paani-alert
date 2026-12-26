@@ -1,26 +1,99 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  /* Marine & water */
+  --color-deep: #042b38;
+  --color-ink: #073a4a;
+  --color-ocean: #0e6b7e;
+  --color-azure: #0b9fe0;
+  --color-sky: #56c7f4;
+  --color-mist: #e8f4f7;
+  --color-ice: #f2f9fb;
+
+  /* Human, familiar signal colors */
+  --color-coral: #f06449;
+  --color-amber: #f4a62a;
+  --color-mint: #1ea97c;
+
+  /* Warm paper surfaces */
+  --color-paper: #faf8f3;
+  --color-cream: #f3efe6;
+  --color-line: #e3e8e5;
+  --color-muted: #5a717a;
+
+  --font-sans: "Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif;
+  --font-display: "Space Grotesk", "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-serif: "Instrument Serif", Georgia, serif;
+  --font-mono: "JetBrains Mono", "Consolas", ui-monospace, monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+:root {
+  --background: #faf8f3;
+  --foreground: #073a4a;
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+}
+
+h1, h2, h3, h4 {
+  font-family: var(--font-display);
+  letter-spacing: -0.035em;
+}
+
+.serif-accent {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.015em;
+}
+
+::selection {
+  background: #bde8f7;
+  color: #042b38;
+}
+
+/* Fine engineering-paper grid for dark marine surfaces */
+.marine-grid {
+  background-image:
+    radial-gradient(circle at 14% 12%, rgba(86, 199, 244, 0.18), transparent 38%),
+    radial-gradient(circle at 88% 18%, rgba(244, 166, 42, 0.09), transparent 34%),
+    linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+  background-size: auto, auto, 48px 48px, 48px 48px;
+}
+
+.paper-dots {
+  background-image: radial-gradient(rgba(14, 107, 126, 0.16) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+@keyframes ripple {
+  0% { transform: scale(0.7); opacity: 0.7; }
+  100% { transform: scale(2.2); opacity: 0; }
+}
+
+.ripple-ring {
+  animation: ripple 3.2s ease-out infinite;
+}
+
+@keyframes float-slow {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-7px); }
+}
+
+.float-slow {
+  animation: float-slow 6.5s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .ripple-ring, .float-slow { animation: none; }
 }
