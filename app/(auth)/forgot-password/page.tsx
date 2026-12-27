@@ -16,7 +16,7 @@ export default function ForgotPasswordPage() {
     e.preventDefault();
     setError("");
     setPending(true);
-    const { error } = await authClient.forgetPassword({ email: email.trim() });
+    const { error } = await authClient.requestPasswordReset({ email: email.trim() });
     setPending(false);
     if (error) {
       setError(error.message ?? "Could not start the reset. Try again in a moment.");

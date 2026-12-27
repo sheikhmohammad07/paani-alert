@@ -23,7 +23,7 @@ export default defineConfig({
   dialect: "postgresql",
   // Migrations must run against the direct (unpooled) connection.
   dbCredentials: {
-    url: process.env.DATABASE_URL_UNPOOLED ?? process.env.DATABASE_URL,
+    url: process.env.DATABASE_URL_UNPOOLED ?? process.env.DATABASE_URL ?? "",
   },
   strict: true,
   verbose: true,
