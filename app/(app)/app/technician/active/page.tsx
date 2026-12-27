@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useState } from "react";
 import Link from "next/link";
@@ -9,18 +9,18 @@ import { statusMeta, tickets } from "@/lib/mock-data";
 
 const steps = [
   "Arrived on site & scanned QR",
-  "Isolated the leaking valve",
-  "Fitted replacement outlet valve + seal",
+  "Isolated the fault",
+  "Completed the repair",
   "Restored water flow & checked pressure",
 ];
 
 export default function ActiveJobPage() {
-  const ticket = tickets[0]; // PA-2481
-  const [checked, setChecked] = useState<boolean[]>([true, true, false, false]);
+  const ticket = tickets.find((t) => t.status === "in-repair" || t.status === "on-site" || t.status === "assigned") ?? null;
+  const [checked, setChecked] = useState<boolean[]>([false, false, false, false]);
   const [afterPhoto, setAfterPhoto] = useState<string | null>(null);
   const [note, setNote] = useState("");
   const [notice, setNotice] = useState("");
-  const [status, setStatus] = useState(ticket.status);
+  const [status, setStatus] = useState(ticket?.status ?? "assigned");
 
   const handlePhoto = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -31,8 +31,41 @@ export default function ActiveJobPage() {
 
   const advance = (label: string, next: "on-site" | "in-repair" | "verified") => {
     setStatus(next);
-    setNotice(`UI preview: "${label}" changed the local status only — no backend was contacted.`);
+    setNotice(`UI preview: "${label}" changed the local status only â€” no backend was contacted.`);
   };
+
+  if (!ticket) {
+    return (
+      <div className="space-y-7">
+        <Link
+          href="/app/technician"
+          className="inline-flex items-center gap-1.5 font-mono text-[0.7rem] font-semibold uppercase tracking-[0.08em] text-ocean hover:text-ink"
+        >
+          <Icon name="arrowRight" size={13} className="rotate-180" /> My jobs
+        </Link>
+        <PageHeader
+          eyebrow="Active job"
+          title="No active job right now"
+          description="When a coordinator assigns you a repair, the active job workspace will appear here."
+          actions={
+            <Link
+              href="/app/technician"
+              className="inline-flex h-10 items-center gap-2 rounded-full bg-ink px-5 text-[0.85rem] font-bold text-white hover:bg-ocean"
+            >
+              View my jobs <Icon name="arrowRight" size={15} />
+            </Link>
+          }
+        />
+        <div className="rounded-[22px] border border-dashed border-line bg-white px-6 py-14 text-center">
+          <span className="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-mist text-ocean">
+            <Icon name="wrench" size={22} />
+          </span>
+          <p className="mt-4 font-display text-[1.1rem] font-bold text-ink">You&apos;re all caught up</p>
+          <p className="mt-2 text-[0.86rem] text-muted">New assignments will show your route, checklist, and photo capture here.</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-7">
@@ -44,8 +77,8 @@ export default function ActiveJobPage() {
       </Link>
 
       <PageHeader
-        eyebrow={`Active job · ${ticket.id}`}
-        title={`${ticket.pointId} · ${ticket.category}`}
+        eyebrow={`Active job Â· ${ticket.id}`}
+        title={`${ticket.pointId} Â· ${ticket.category}`}
         description={ticket.pointName}
         actions={
           <>
@@ -74,7 +107,7 @@ export default function ActiveJobPage() {
                 <div className="h-48 overflow-hidden rounded-xl border border-line">
                   <FaultPhoto />
                 </div>
-                <p className="mt-2 font-mono text-[0.66rem] text-muted">Before · {ticket.created}</p>
+                <p className="mt-2 font-mono text-[0.66rem] text-muted">Before Â· {ticket.created}</p>
               </div>
               <div>
                 {afterPhoto ? (
@@ -92,13 +125,13 @@ export default function ActiveJobPage() {
                     <span className="mt-3 text-[0.86rem] font-bold text-ink">Attach after-photo</span>
                     <span className="mt-1 text-[0.76rem] text-muted">Show clean water flow at the point</span>
                     <span className="mt-2 font-mono text-[0.62rem] uppercase tracking-[0.08em] text-ocean">
-                      Choose image · UI preview
+                      Choose image Â· UI preview
                     </span>
                     <input type="file" accept="image/*" onChange={handlePhoto} className="sr-only" />
                   </label>
                 )}
                 <p className="mt-2 font-mono text-[0.66rem] text-muted">
-                  {afterPhoto ? "Preview only — no upload occurred" : "After · awaiting photo"}
+                  {afterPhoto ? "Preview only â€” no upload occurred" : "After Â· awaiting photo"}
                 </p>
               </div>
             </div>
@@ -144,11 +177,11 @@ export default function ActiveJobPage() {
               <div className="grid gap-3 sm:grid-cols-2">
                 <div className="rounded-xl border border-line bg-paper p-3.5">
                   <p className="font-mono text-[0.62rem] uppercase tracking-[0.08em] text-muted">Suggested parts</p>
-                  <p className="mt-1 text-[0.86rem] font-bold text-ink">{ticket.parts}</p>
+                  <p className="mt-1 text-[0.86rem] font-bold text-ink">{ticket.parts || "No suggestion yet"}</p>
                 </div>
                 <div className="rounded-xl border border-line bg-paper p-3.5">
                   <p className="font-mono text-[0.62rem] uppercase tracking-[0.08em] text-muted">Gemini suggestion</p>
-                  <p className="mt-1 text-[0.86rem] font-bold text-ink">{ticket.gemini} · {ticket.confidence}%</p>
+                  <p className="mt-1 text-[0.86rem] font-bold text-ink">{ticket.gemini ? `${ticket.gemini} Â· ${ticket.confidence}%` : "No suggestion yet"}</p>
                 </div>
               </div>
             </div>
@@ -184,13 +217,13 @@ export default function ActiveJobPage() {
               </button>
             </div>
             <p className="mt-4 rounded-xl bg-paper px-3.5 py-2.5 font-mono text-[0.62rem] leading-[1.6] text-muted">
-              UI preview only · a coordinator verifies the repair before the ticket closes
+              UI preview only Â· a coordinator verifies the repair before the ticket closes
             </p>
           </Panel>
 
           <Panel title="Point QR plate" subtitle="Scan to confirm you are at the right water point">
             <div className="flex flex-col items-center gap-3">
-              <QrPlate code="PAANI-WP-1042" />
+              <QrPlate code={`PAANI-${ticket.pointId}`} />
               <button
                 type="button"
                 onClick={() => setNotice("UI preview: camera QR scan would open here.")}

@@ -60,69 +60,76 @@ export default function CoordinatorQueuePage() {
         ))}
       </div>
 
-      <div className="space-y-3">
-        {visible.map((t) => {
-          const assignee = assignedMap[t.id] ?? t.assignee;
-          return (
-            <div
-              key={t.id}
-              className="grid gap-4 rounded-[20px] border border-line bg-white p-5 lg:grid-cols-[100px_1fr_auto] lg:items-center"
-            >
-              <Link href={`/app/tickets/${t.id}`} className="block h-[76px] w-[100px] overflow-hidden rounded-xl border border-line">
-                <FaultPhoto />
-              </Link>
+      {visible.length === 0 ? (
+        <div className="rounded-[20px] border border-dashed border-line bg-white px-6 py-14 text-center">
+          <p className="font-display text-[1.1rem] font-bold text-ink">No tickets in the queue</p>
+          <p className="mt-2 text-[0.86rem] text-muted">New fault reports will appear here for triage and assignment.</p>
+        </div>
+      ) : (
+        <div className="space-y-3">
+          {visible.map((t) => {
+            const assignee = assignedMap[t.id] ?? t.assignee;
+            return (
+              <div
+                key={t.id}
+                className="grid gap-4 rounded-[20px] border border-line bg-white p-5 lg:grid-cols-[100px_1fr_auto] lg:items-center"
+              >
+                <Link href={`/app/tickets/${t.id}`} className="block h-[76px] w-[100px] overflow-hidden rounded-xl border border-line">
+                  <FaultPhoto />
+                </Link>
 
-              <div className="min-w-0">
-                <div className="flex flex-wrap items-center gap-2">
-                  <Link href={`/app/tickets/${t.id}`} className="font-mono text-[0.75rem] font-bold text-ocean hover:underline">
-                    {t.id}
-                  </Link>
-                  <span className="font-mono text-[0.72rem] font-bold text-ink">{t.pointId}</span>
-                  <PointStatusBadge status={statusMeta[t.status].label} />
-                  {t.priority === "High" ? (
-                    <span className="rounded-full bg-[#fff0ec] px-2 py-0.5 text-[0.64rem] font-bold text-[#c8472e]">High priority</span>
-                  ) : null}
-                  {t.sla === "Overdue" ? (
-                    <span className="rounded-full bg-coral px-2 py-0.5 text-[0.64rem] font-bold text-white">Overdue</span>
-                  ) : null}
-                </div>
-                <h3 className="mt-2 font-display text-[1rem] font-bold text-ink">
-                  {t.category} · {t.pointName}
-                </h3>
-                <p className="mt-1 text-[0.82rem] text-muted">&ldquo;{t.note}&rdquo;</p>
-                <div className="mt-2.5 flex flex-wrap items-center gap-3 font-mono text-[0.66rem] text-muted">
-                  <span className="inline-flex items-center gap-1 text-ocean">
-                    <Icon name="sparkles" size={12} /> Gemini: {t.gemini} ({t.confidence}%)
-                  </span>
-                  <span>Reported {t.created}</span>
-                  <span>Open {t.elapsed}</span>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-3 lg:flex-col lg:items-end">
-                {assignee ? (
-                  <div className="flex items-center gap-2">
-                    <Avatar initials={technicians.find((x) => x.name === assignee)?.initials ?? "RA"} tone="bg-ocean text-white" size="sm" />
-                    <div className="text-left lg:text-right">
-                      <p className="text-[0.78rem] font-bold text-ink">{assignee}</p>
-                      <p className="font-mono text-[0.62rem] text-muted">{t.sla}</p>
-                    </div>
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Link href={`/app/tickets/${t.id}`} className="font-mono text-[0.75rem] font-bold text-ocean hover:underline">
+                      {t.id}
+                    </Link>
+                    <span className="font-mono text-[0.72rem] font-bold text-ink">{t.pointId}</span>
+                    <PointStatusBadge status={statusMeta[t.status].label} />
+                    {t.priority === "High" ? (
+                      <span className="rounded-full bg-[#fff0ec] px-2 py-0.5 text-[0.64rem] font-bold text-[#c8472e]">High priority</span>
+                    ) : null}
+                    {t.sla === "Overdue" ? (
+                      <span className="rounded-full bg-coral px-2 py-0.5 text-[0.64rem] font-bold text-white">Overdue</span>
+                    ) : null}
                   </div>
-                ) : (
-                  <span className="font-mono text-[0.68rem] text-coral">Unassigned</span>
-                )}
-                <button
-                  type="button"
-                  onClick={() => setAssigning(t)}
-                  className="inline-flex h-9 items-center gap-1.5 rounded-full border border-ocean/25 bg-mist px-4 text-[0.78rem] font-bold text-ocean transition-colors hover:bg-ice"
-                >
-                  {assignee ? "Reassign" : "Assign repair"} <Icon name="arrowRight" size={14} />
-                </button>
+                  <h3 className="mt-2 font-display text-[1rem] font-bold text-ink">
+                    {t.category} · {t.pointName}
+                  </h3>
+                  <p className="mt-1 text-[0.82rem] text-muted">&ldquo;{t.note}&rdquo;</p>
+                  <div className="mt-2.5 flex flex-wrap items-center gap-3 font-mono text-[0.66rem] text-muted">
+                    <span className="inline-flex items-center gap-1 text-ocean">
+                      <Icon name="sparkles" size={12} /> Gemini: {t.gemini} ({t.confidence}%)
+                    </span>
+                    <span>Reported {t.created}</span>
+                    <span>Open {t.elapsed}</span>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-3 lg:flex-col lg:items-end">
+                  {assignee ? (
+                    <div className="flex items-center gap-2">
+                      <Avatar initials={technicians.find((x) => x.name === assignee)?.initials ?? "FT"} tone="bg-ocean text-white" size="sm" />
+                      <div className="text-left lg:text-right">
+                        <p className="text-[0.78rem] font-bold text-ink">{assignee}</p>
+                        <p className="font-mono text-[0.62rem] text-muted">{t.sla}</p>
+                      </div>
+                    </div>
+                  ) : (
+                    <span className="font-mono text-[0.68rem] text-coral">Unassigned</span>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => setAssigning(t)}
+                    className="inline-flex h-9 items-center gap-1.5 rounded-full border border-ocean/25 bg-mist px-4 text-[0.78rem] font-bold text-ocean transition-colors hover:bg-ice"
+                  >
+                    {assignee ? "Reassign" : "Assign repair"} <Icon name="arrowRight" size={14} />
+                  </button>
+                </div>
               </div>
-            </div>
-          );
-        })}
-      </div>
+            );
+          })}
+        </div>
+      )}
 
       {assigning ? (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
@@ -155,26 +162,32 @@ export default function CoordinatorQueuePage() {
               Choose a technician
             </p>
             <div className="mt-2.5 space-y-2">
-              {technicians.map((tech) => (
-                <button
-                  key={tech.name}
-                  type="button"
-                  onClick={() => {
-                    setAssignedMap((m) => ({ ...m, [assigning.id]: tech.name }));
-                    setAssigning(null);
-                  }}
-                  className="flex w-full items-center gap-3 rounded-xl border border-line px-3.5 py-3 text-left transition-colors hover:border-azure hover:bg-ice"
-                >
-                  <Avatar initials={tech.initials} tone="bg-ocean text-white" size="sm" />
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-[0.85rem] font-bold text-ink">{tech.name}</span>
-                    <span className="block font-mono text-[0.65rem] text-muted">
-                      {tech.zone} · {tech.active} active · avg {tech.avg}
+              {technicians.length === 0 ? (
+                <p className="rounded-xl border border-dashed border-line bg-paper px-4 py-6 text-center text-[0.82rem] text-muted">
+                  No technicians added yet.
+                </p>
+              ) : (
+                technicians.map((tech) => (
+                  <button
+                    key={tech.name}
+                    type="button"
+                    onClick={() => {
+                      setAssignedMap((m) => ({ ...m, [assigning.id]: tech.name }));
+                      setAssigning(null);
+                    }}
+                    className="flex w-full items-center gap-3 rounded-xl border border-line px-3.5 py-3 text-left transition-colors hover:border-azure hover:bg-ice"
+                  >
+                    <Avatar initials={tech.initials} tone="bg-ocean text-white" size="sm" />
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-[0.85rem] font-bold text-ink">{tech.name}</span>
+                      <span className="block font-mono text-[0.65rem] text-muted">
+                        {tech.zone} · {tech.active} active · avg {tech.avg}
+                      </span>
                     </span>
-                  </span>
-                  <span className="font-mono text-[0.66rem] font-semibold text-ocean">Assign →</span>
-                </button>
-              ))}
+                    <span className="font-mono text-[0.66rem] font-semibold text-ocean">Assign →</span>
+                  </button>
+                ))
+              )}
             </div>
             <p className="mt-4 font-mono text-[0.62rem] text-muted/70">
               UI preview only · assignment stays in this browser session

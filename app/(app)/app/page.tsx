@@ -72,50 +72,64 @@ export default function WorkspaceHubPage() {
       </div>
 
       <div className="grid gap-5 lg:grid-cols-[1.15fr_0.85fr]">
-        <Panel title="Live ticket snapshot" subtitle="Illustrative demo tickets across Saylani zones" action={<Link href="/app/tickets" className="text-[0.8rem] font-bold text-ocean">View all →</Link>} padded={false}>
-          <div className="divide-y divide-line">
-            {tickets.slice(0, 4).map((t) => (
-              <Link
-                key={t.id}
-                href={`/app/tickets/${t.id}`}
-                className="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5 transition-colors hover:bg-mist/40"
-              >
-                <div className="flex items-center gap-3">
-                  <span className="font-mono text-[0.72rem] font-bold text-ocean">{t.id}</span>
-                  <div>
-                    <p className="text-[0.86rem] font-bold text-ink">{t.pointId} · {t.category}</p>
-                    <p className="text-[0.74rem] text-muted">{t.zone} · {t.assignee ?? "Unassigned"}</p>
+        <Panel title="Live ticket snapshot" subtitle="Recent tickets across your network" action={<Link href="/app/tickets" className="text-[0.8rem] font-bold text-ocean">View all →</Link>} padded={false}>
+          {tickets.length === 0 ? (
+            <div className="px-5 py-10 text-center">
+              <p className="text-[0.9rem] font-bold text-ink">No tickets yet</p>
+              <p className="mt-1 text-[0.8rem] text-muted">Reported faults will appear here.</p>
+            </div>
+          ) : (
+            <div className="divide-y divide-line">
+              {tickets.slice(0, 4).map((t) => (
+                <Link
+                  key={t.id}
+                  href={`/app/tickets/${t.id}`}
+                  className="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5 transition-colors hover:bg-mist/40"
+                >
+                  <div className="flex items-center gap-3">
+                    <span className="font-mono text-[0.72rem] font-bold text-ocean">{t.id}</span>
+                    <div>
+                      <p className="text-[0.86rem] font-bold text-ink">{t.pointId} · {t.category}</p>
+                      <p className="text-[0.74rem] text-muted">{t.zone} · {t.assignee ?? "Unassigned"}</p>
+                    </div>
                   </div>
-                </div>
-                <span className="font-mono text-[0.68rem] text-muted">{t.elapsed} open</span>
-              </Link>
-            ))}
-          </div>
+                  <span className="font-mono text-[0.68rem] text-muted">{t.elapsed} open</span>
+                </Link>
+              ))}
+            </div>
+          )}
         </Panel>
 
         <Panel title="Recent activity" subtitle="Across all roles">
-          <div className="space-y-4">
-            {notifications.slice(0, 4).map((n) => (
-              <div key={n.title} className="flex gap-3">
-                <span
-                  className={`mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-lg ${
-                    n.tone === "alert"
-                      ? "bg-[#fff0ec] text-coral"
-                      : n.tone === "done"
-                        ? "bg-[#e7f8f1] text-mint"
-                        : "bg-mist text-ocean"
-                  }`}
-                >
-                  <Icon name={n.tone === "done" ? "checkCircle" : n.tone === "alert" ? "alert" : "bell"} size={15} />
-                </span>
-                <div className="min-w-0">
-                  <p className="text-[0.84rem] font-bold text-ink">{n.title}</p>
-                  <p className="mt-0.5 text-[0.78rem] leading-[1.5] text-muted">{n.body}</p>
-                  <p className="mt-1 font-mono text-[0.62rem] text-muted/70">{n.time}</p>
+          {notifications.length === 0 ? (
+            <div className="py-8 text-center">
+              <p className="text-[0.9rem] font-bold text-ink">No activity yet</p>
+              <p className="mt-1 text-[0.8rem] text-muted">Updates from reports and repairs will show up here.</p>
+            </div>
+          ) : (
+            <div className="space-y-4">
+              {notifications.slice(0, 4).map((n) => (
+                <div key={n.title} className="flex gap-3">
+                  <span
+                    className={`mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-lg ${
+                      n.tone === "alert"
+                        ? "bg-[#fff0ec] text-coral"
+                        : n.tone === "done"
+                          ? "bg-[#e7f8f1] text-mint"
+                          : "bg-mist text-ocean"
+                    }`}
+                  >
+                    <Icon name={n.tone === "done" ? "checkCircle" : n.tone === "alert" ? "alert" : "bell"} size={15} />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="text-[0.84rem] font-bold text-ink">{n.title}</p>
+                    <p className="mt-0.5 text-[0.78rem] leading-[1.5] text-muted">{n.body}</p>
+                    <p className="mt-1 font-mono text-[0.62rem] text-muted/70">{n.time}</p>
+                  </div>
                 </div>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          )}
         </Panel>
       </div>
     </div>
