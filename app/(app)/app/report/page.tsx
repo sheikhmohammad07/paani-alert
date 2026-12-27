@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useState } from "react";
 import Link from "next/link";
@@ -15,23 +15,18 @@ const faults = [
   "Dirty water",
 ];
 
-const mapPins = [
-  { id: "WP-1042", x: 72, y: 68, label: "Gulshan · Block 7" },
-  { id: "WP-1018", x: 28, y: 132, label: "Lyari · Baghdadi" },
-  { id: "WP-1039", x: 118, y: 164, label: "Korangi · Sector 9" },
-  { id: "WP-1022", x: 168, y: 118, label: "Malir · Sector 8" },
-];
-
 export default function ReportFaultPage() {
   const [mode, setMode] = useState<"qr" | "map">("qr");
-  const [selected, setSelected] = useState(waterPoints[0]);
+  const [selectedId, setSelectedId] = useState(waterPoints[0]?.id ?? "");
   const [photoName, setPhotoName] = useState<string | null>(null);
   const [fault, setFault] = useState("Leaking pipe");
   const [description, setDescription] = useState("");
-  const [name, setName] = useState("Sadia Noor");
+  const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [submitted, setSubmitted] = useState(false);
   const [copied, setCopied] = useState(false);
+
+  const selected = waterPoints.find((p) => p.id === selectedId) ?? waterPoints[0];
 
   const handlePhoto = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -42,41 +37,41 @@ export default function ReportFaultPage() {
     return (
       <div className="space-y-7">
         <PageHeader
-          eyebrow="Report submitted · UI preview"
-          title="Your fault report is in"
-          description="A coordinator reviews the photo and assigns a technician. Follow the ticket until water flows again."
+          eyebrow="Report submitted Â· UI preview"
+          title="Your fault report is ready to send"
+          description="A coordinator would review the photo and assign a technician. This is a UI-only preview."
         />
         <div className="mx-auto max-w-2xl rounded-[24px] border border-[#c4ebdc] bg-white p-8 text-center shadow-[0_24px_60px_-40px_rgba(4,43,56,0.4)]">
           <span className="mx-auto grid h-16 w-16 place-items-center rounded-2xl bg-mint text-white">
             <Icon name="checkCircle" size={32} />
           </span>
           <p className="mt-6 font-mono text-[0.7rem] uppercase tracking-[0.12em] text-ocean">
-            Demo ticket ID
+            Ticket ID (preview)
           </p>
-          <h2 className="mt-2 font-display text-[2.4rem] font-bold text-ink">PA-2482</h2>
+          <h2 className="mt-2 font-display text-[2.4rem] font-bold text-ink">PA-0001</h2>
           <p className="mt-3 text-[0.9rem] leading-[1.7] text-muted">
-            You reported <strong className="font-bold text-ink">{fault}</strong> at{" "}
-            <strong className="font-bold text-ink">{selected.id} · {selected.name}</strong>.
-            This is a UI-only preview — no report was stored or sent anywhere.
+            You reported <strong className="font-bold text-ink">{fault}</strong>
+            {selected ? <> at <strong className="font-bold text-ink">{selected.id} Â· {selected.name}</strong></> : null}.
+            This is a UI-only preview â€” no report was stored or sent anywhere.
           </p>
 
           <div className="mt-6 grid gap-3 text-left sm:grid-cols-2">
             <div className="rounded-xl border border-line bg-paper p-4">
               <p className="font-mono text-[0.62rem] uppercase tracking-[0.08em] text-muted">Gemini preview</p>
-              <p className="mt-1.5 text-[0.86rem] font-bold text-ink">Damaged valve assembly · 82%</p>
+              <p className="mt-1.5 text-[0.86rem] font-bold text-ink">No photo analyzed</p>
             </div>
             <div className="rounded-xl border border-line bg-paper p-4">
               <p className="font-mono text-[0.62rem] uppercase tracking-[0.08em] text-muted">Target response</p>
-              <p className="mt-1.5 text-[0.86rem] font-bold text-ink">4 hours · High priority</p>
+              <p className="mt-1.5 text-[0.86rem] font-bold text-ink">Set by your organisation</p>
             </div>
           </div>
 
           <div className="mt-7 flex flex-wrap justify-center gap-3">
             <Link
-              href={`/app/track?ticket=PA-2482`}
+              href="/app/track"
               className="inline-flex h-12 items-center gap-2 rounded-full bg-coral px-6 text-[0.9rem] font-bold text-white hover:bg-[#e25438]"
             >
-              Track this report <Icon name="arrowRight" size={16} />
+              Track a report <Icon name="arrowRight" size={16} />
             </Link>
             <button
               type="button"
@@ -102,19 +97,19 @@ export default function ReportFaultPage() {
   return (
     <div className="space-y-7">
       <PageHeader
-        eyebrow="Reporter · Public flow"
+        eyebrow="Reporter Â· Public flow"
         title="Report a water point fault"
         description="Scan the QR plate on the tap or pump, or find the point on the map. Add a photo so the team knows what to bring."
         actions={
           <span className="inline-flex h-10 items-center rounded-full border border-line bg-white px-4 font-mono text-[0.7rem] font-semibold text-muted">
-            UI preview · no report is sent
+            UI preview Â· no report is sent
           </span>
         }
       />
 
       <div className="grid gap-5 xl:grid-cols-[1.25fr_0.75fr]">
         <div className="space-y-5">
-          <Panel title="1 · Find the water point" subtitle="Choose how you want to identify the tap or hand pump">
+          <Panel title="1 Â· Find the water point" subtitle="Choose how you want to identify the tap or hand pump">
             <div className="inline-flex rounded-full border border-line bg-paper p-1">
               {([
                 { id: "qr", label: "Scan QR plate", icon: "qr" as const },
@@ -133,32 +128,38 @@ export default function ReportFaultPage() {
               ))}
             </div>
 
-            <div className="mt-5 grid gap-5 md:grid-cols-[auto_1fr] md:items-center">
-              {mode === "qr" ? (
-                <>
-                  <QrPlate code={selected.qr} />
+            <div className="mt-5">
+              {waterPoints.length === 0 ? (
+                <div className="rounded-xl border border-dashed border-line bg-paper px-5 py-10 text-center">
+                  <p className="text-[0.9rem] font-bold text-ink">No water points registered yet</p>
+                  <p className="mt-1 text-[0.8rem] text-muted">Once water points are added, you can scan a QR plate or pick one on the map.</p>
+                </div>
+              ) : mode === "qr" ? (
+                <div className="grid gap-5 md:grid-cols-[auto_1fr] md:items-center">
+                  <QrPlate code={selected?.qr ?? "PAANI-POINT"} />
                   <div>
                     <p className="text-[0.88rem] font-bold text-ink">
-                      Point {selected.id} · {selected.name}
+                      Point {selected?.id} Â· {selected?.name}
                     </p>
                     <p className="mt-1 text-[0.82rem] text-muted">
-                      {selected.zone} · {selected.type} · Last checked {selected.lastCheck}
+                      {selected?.zone} Â· {selected?.type} Â· Last checked {selected?.lastCheck}
                     </p>
-                    <div className="mt-2.5"><PointStatusBadge status={selected.status} /></div>
+                    <div className="mt-2.5"><PointStatusBadge status={selected?.status ?? "Unknown"} /></div>
                     <button
                       type="button"
                       onClick={() => {
-                        const next = waterPoints[(waterPoints.findIndex((p) => p.id === selected.id) + 1) % waterPoints.length];
-                        setSelected(next);
+                        const idx = waterPoints.findIndex((p) => p.id === selected?.id);
+                        const next = waterPoints[(idx + 1) % waterPoints.length];
+                        setSelectedId(next.id);
                       }}
                       className="mt-4 inline-flex h-10 items-center gap-2 rounded-full border border-ocean/25 bg-mist px-4 text-[0.8rem] font-bold text-ocean hover:bg-ice"
                     >
                       <Icon name="qr" size={15} /> Simulate another QR scan
                     </button>
                   </div>
-                </>
+                </div>
               ) : (
-                <div className="md:col-span-2">
+                <div>
                   <div className="relative overflow-hidden rounded-2xl border border-line bg-[#e6f2ef]">
                     <svg viewBox="0 0 220 200" className="h-56 w-full" aria-hidden="true">
                       <rect width="220" height="200" fill="#eaf3f0" />
@@ -167,58 +168,17 @@ export default function ReportFaultPage() {
                       <path d="M18 18 196 182M30 184 206 26" stroke="#fff" strokeWidth="6" strokeLinecap="round" opacity="0.75" />
                       <path d="M108 0v200M0 100h220" stroke="#fff" strokeWidth="3" opacity="0.45" />
                     </svg>
-                    {mapPins.map((pin) => {
-                      const active = selected.id === pin.id;
-                      return (
-                        <button
-                          key={pin.id}
-                          type="button"
-                          onClick={() => setSelected(waterPoints.find((p) => p.id === pin.id) ?? waterPoints[0])}
-                          style={{ left: `${(pin.x / 220) * 100}%`, top: `${(pin.y / 200) * 100}%` }}
-                          className={`absolute -translate-x-1/2 -translate-y-full transition-transform hover:scale-110 ${
-                            active ? "z-10 scale-110" : ""
-                          }`}
-                          aria-label={`Select ${pin.id}`}
-                        >
-                          <span
-                            className={`grid h-9 w-9 place-items-center rounded-full border-2 border-white shadow-md ${
-                              active ? "bg-coral text-white" : "bg-ink text-sky"
-                            }`}
-                          >
-                            <Icon name="droplet" size={17} />
-                          </span>
-                        </button>
-                      );
-                    })}
-                    <span className="absolute bottom-3 left-3 rounded-full bg-white/90 px-3 py-1 font-mono text-[0.62rem] text-muted">
-                      Karachi · illustrative map pins
-                    </span>
+                    <div className="absolute inset-0 grid place-items-center">
+                      <p className="rounded-full bg-white/90 px-4 py-2 font-mono text-[0.72rem] font-semibold text-muted shadow-sm">Map pins will appear once points are added</p>
+                    </div>
                   </div>
-                  <div className="mt-3 flex flex-wrap gap-2">
-                    {mapPins.map((pin) => (
-                      <button
-                        key={pin.id}
-                        type="button"
-                        onClick={() => setSelected(waterPoints.find((p) => p.id === pin.id) ?? waterPoints[0])}
-                        className={`rounded-full border px-3 py-1.5 font-mono text-[0.68rem] font-bold transition-colors ${
-                          selected.id === pin.id
-                            ? "border-ink bg-ink text-white"
-                            : "border-line bg-white text-muted hover:text-ink"
-                        }`}
-                      >
-                        {pin.id} · {pin.label}
-                      </button>
-                    ))}
-                  </div>
-                  <p className="mt-3 text-[0.84rem] font-bold text-ink">
-                    Selected: {selected.id} · {selected.name}
-                  </p>
+                  <p className="mt-3 text-[0.84rem] text-muted">No map points available yet.</p>
                 </div>
               )}
             </div>
           </Panel>
 
-          <Panel title="2 · Attach a photo" subtitle="A clear photo helps Gemini and the coordinator prepare the right parts">
+          <Panel title="2 Â· Attach a photo" subtitle="A clear photo helps Gemini and the coordinator prepare the right parts">
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="h-40 overflow-hidden rounded-xl border border-line">
                 <FaultPhoto />
@@ -231,14 +191,14 @@ export default function ReportFaultPage() {
                   {photoName ? "Photo selected (preview)" : "Take or upload a photo"}
                 </span>
                 <span className="mt-1 max-w-full truncate font-mono text-[0.64rem] text-muted">
-                  {photoName ?? "JPG or PNG · UI preview only"}
+                  {photoName ?? "JPG or PNG Â· UI preview only"}
                 </span>
                 <input type="file" accept="image/*" onChange={handlePhoto} className="sr-only" />
               </label>
             </div>
           </Panel>
 
-          <Panel title="3 · What is wrong?" subtitle="Pick the closest fault and add any detail that helps">
+          <Panel title="3 Â· What is wrong?" subtitle="Pick the closest fault and add any detail that helps">
             <div className="flex flex-wrap gap-2">
               {faults.map((f) => (
                 <button
@@ -270,28 +230,23 @@ export default function ReportFaultPage() {
         </div>
 
         <div className="space-y-5">
-          <Panel title="Gemini fault suggestion" subtitle="Bonus preview · reads your photo before triage">
+          <Panel title="Gemini fault suggestion" subtitle="Bonus preview Â· reads your photo before triage">
             <div className="rounded-xl border border-sky/30 bg-ice p-4">
               <p className="flex items-center gap-2 text-[0.82rem] font-bold text-ocean">
-                <Icon name="sparkles" size={16} /> Likely: Damaged valve assembly
+                <Icon name="sparkles" size={16} /> {photoName ? "Ready to analyze" : "No photo analyzed yet"}
               </p>
-              <div className="mt-3 flex items-center gap-3">
-                <div className="h-2 flex-1 overflow-hidden rounded-full bg-white">
-                  <div className="h-full rounded-full bg-azure" style={{ width: "82%" }} />
-                </div>
-                <span className="font-mono text-[0.72rem] font-bold text-ocean">82%</span>
-              </div>
               <p className="mt-3 text-[0.8rem] leading-[1.6] text-ink">
-                Suggested parts: <strong className="font-bold">Outlet valve + seal</strong>.
-                A coordinator confirms this before assigning a technician.
+                {photoName
+                  ? "When connected, Gemini will suggest the likely fault and parts from the attached photo."
+                  : "Attach a photo to see a fault suggestion here."}
               </p>
             </div>
             <p className="mt-3 font-mono text-[0.62rem] text-muted/70">
-              Illustrative suggestion · no image analysis is performed
+              Preview only Â· no image analysis is performed
             </p>
           </Panel>
 
-          <Panel title="4 · Your details" subtitle="So the coordinator can reach you if needed">
+          <Panel title="4 Â· Your details" subtitle="So the coordinator can reach you if needed">
             <div className="space-y-4">
               <div>
                 <label htmlFor="rep-name" className="block text-[0.8rem] font-bold text-ink">Name</label>
@@ -299,6 +254,7 @@ export default function ReportFaultPage() {
                   id="rep-name"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
+                  placeholder="Your name"
                   className="mt-1.5 h-11 w-full rounded-xl border border-line bg-paper px-3.5 text-[0.86rem] outline-none focus:border-azure"
                 />
               </div>
@@ -321,7 +277,7 @@ export default function ReportFaultPage() {
                 Submit fault report (preview) <Icon name="arrowRight" size={16} />
               </button>
               <p className="text-center font-mono text-[0.62rem] text-muted/70">
-                No backend connected · nothing is stored
+                No backend connected Â· nothing is stored
               </p>
             </div>
           </Panel>

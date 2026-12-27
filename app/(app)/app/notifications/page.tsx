@@ -66,14 +66,14 @@ export default function NotificationsPage() {
         ))}
       </div>
 
-      <Panel title="Activity feed" subtitle="Illustrative demo notifications · read state is local to this page">
+      <Panel title="Activity feed" subtitle="Updates will appear here as work happens">
         {visible.length === 0 ? (
           <div className="py-10 text-center">
-            <span className="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-[#e7f8f1] text-mint">
-              <Icon name="checkCircle" size={24} />
+            <span className="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-mist text-ocean">
+              <Icon name="bell" size={24} />
             </span>
-            <p className="mt-4 font-display text-[1.1rem] font-bold text-ink">All caught up</p>
-            <p className="mt-1 text-[0.84rem] text-muted">No unread notifications in this preview.</p>
+            <p className="mt-4 font-display text-[1.1rem] font-bold text-ink">No notifications yet</p>
+            <p className="mt-1 text-[0.84rem] text-muted">Fault alerts, assignments, and repair updates will show up here.</p>
           </div>
         ) : (
           <div className="divide-y divide-line">

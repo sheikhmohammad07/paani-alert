@@ -49,7 +49,7 @@ export default function AccountSettingsPage() {
 
       <div className="grid gap-5 xl:grid-cols-[1.2fr_0.8fr]">
         <div className="space-y-5">
-          <Panel title="Profile" subtitle="Illustrative account details">
+          <Panel title="Profile" subtitle="Account details">
             <div className="flex items-center gap-4 rounded-xl border border-line bg-paper p-4">
               <Avatar initials={role.initials} tone={role.accent} size="lg" />
               <div>
@@ -141,7 +141,7 @@ export default function AccountSettingsPage() {
             </p>
           </Panel>
 
-          <Panel title="Security" subtitle="Illustrative account controls">
+          <Panel title="Security" subtitle="Account controls">
             <div className="space-y-2.5 text-[0.82rem]">
               <div className="flex items-center justify-between rounded-xl border border-line bg-paper px-4 py-3">
                 <span className="font-semibold text-ink">Password</span>

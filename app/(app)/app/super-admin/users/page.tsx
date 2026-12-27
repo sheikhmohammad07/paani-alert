@@ -1,9 +1,9 @@
-"use client";
+﻿"use client";
 
 import { useState } from "react";
 import { Icon } from "@/components/Icons";
 import { PageHeader, Panel, PointStatusBadge, DataTable, Avatar } from "@/components/app/AppPrimitives";
-import { directoryUsers } from "@/lib/mock-data";
+import { directoryUsers, organisations } from "@/lib/mock-data";
 
 const rolesFilter = ["All roles", "Super Admin", "Programme Manager", "Zone Coordinator", "Field Technician"];
 
@@ -22,7 +22,7 @@ export default function UsersDirectoryPage() {
   return (
     <div className="space-y-7">
       <PageHeader
-        eyebrow="Super Admin · Identity"
+        eyebrow="Super Admin Â· Identity"
         title="User directory"
         description="Everyone with access to Paani Alert across organisations, coordinators, technicians, and reporters."
         actions={
@@ -38,7 +38,7 @@ export default function UsersDirectoryPage() {
       />
 
       {inviteOpen ? (
-        <Panel title="Invite a user (UI preview)" subtitle="No invitation is sent — preview only">
+        <Panel title="Invite a user (UI preview)" subtitle="No invitation is sent â€” preview only">
           <form
             onSubmit={(e) => {
               e.preventDefault();
@@ -59,9 +59,11 @@ export default function UsersDirectoryPage() {
             <div>
               <label htmlFor="inv-org" className="block text-[0.78rem] font-bold text-ink">Organisation</label>
               <select id="inv-org" className="mt-1.5 h-10 w-full rounded-xl border border-line bg-paper px-3 text-[0.85rem] outline-none focus:border-azure">
-                <option>Saylani Water Points</option>
-                <option>Karachi City Water</option>
-                <option>Hyderabad Water Services</option>
+                {organisations.length === 0 ? (
+                  <option>No organisations yet</option>
+                ) : (
+                  organisations.map((o) => <option key={o.name}>{o.name}</option>)
+                )}
               </select>
             </div>
             <button type="submit" className="h-10 rounded-full bg-coral px-5 text-[0.84rem] font-bold text-white hover:bg-[#e25438]">
@@ -100,22 +102,29 @@ export default function UsersDirectoryPage() {
           </div>
         }
       >
-        <DataTable
-          headers={["User", "Role", "Organisation", "Status", "Last active"]}
-          rows={rows.map((u) => [
-            <span key="u" className="flex items-center gap-2.5">
-              <Avatar initials={u.name.split(" ").map((p) => p[0]).join("")} tone="bg-mist text-ocean" size="sm" />
-              <span>
-                <span className="block font-bold">{u.name}</span>
-                <span className="block font-mono text-[0.64rem] text-muted">{u.email}</span>
-              </span>
-            </span>,
-            <span key="r" className="font-semibold">{u.role}</span>,
-            <span key="o" className="text-muted">{u.org}</span>,
-            <PointStatusBadge key="s" status={u.status} />,
-            <span key="l" className="font-mono text-muted">{u.last}</span>,
-          ])}
-        />
+        {rows.length === 0 ? (
+          <div className="px-6 py-14 text-center">
+            <p className="font-display text-[1.1rem] font-bold text-ink">No users yet</p>
+            <p className="mt-2 text-[0.86rem] text-muted">Invite your first team member to get started.</p>
+          </div>
+        ) : (
+          <DataTable
+            headers={["User", "Role", "Organisation", "Status", "Last active"]}
+            rows={rows.map((u) => [
+              <span key="u" className="flex items-center gap-2.5">
+                <Avatar initials={u.name.split(" ").map((p) => p[0]).join("")} tone="bg-mist text-ocean" size="sm" />
+                <span>
+                  <span className="block font-bold">{u.name}</span>
+                  <span className="block font-mono text-[0.64rem] text-muted">{u.email}</span>
+                </span>
+              </span>,
+              <span key="r" className="font-semibold">{u.role}</span>,
+              <span key="o" className="text-muted">{u.org}</span>,
+              <PointStatusBadge key="s" status={u.status} />,
+              <span key="l" className="font-mono text-muted">{u.last}</span>,
+            ])}
+          />
+        )}
       </Panel>
     </div>
   );

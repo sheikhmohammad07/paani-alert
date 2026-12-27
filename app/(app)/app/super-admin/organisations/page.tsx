@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useState } from "react";
 import { Icon } from "@/components/Icons";
@@ -17,9 +17,9 @@ export default function OrganisationsPage() {
   return (
     <div className="space-y-7">
       <PageHeader
-        eyebrow="Super Admin · Tenants"
+        eyebrow="Super Admin Â· Tenants"
         title="Organisations"
-        description="Every network running on Paani Alert, from the first Saylani water points to city-wide water services."
+        description="Every network running on Paani Alert, from small community water points to city-wide water services."
         actions={
           <button
             type="button"
@@ -33,7 +33,7 @@ export default function OrganisationsPage() {
       />
 
       {showNew ? (
-        <Panel title="New organisation (UI preview)" subtitle="Nothing is saved — this only shows the onboarding layout">
+        <Panel title="New organisation (UI preview)" subtitle="Nothing is saved â€” this only shows the onboarding layout">
           <form
             onSubmit={(e) => {
               e.preventDefault();
@@ -43,7 +43,7 @@ export default function OrganisationsPage() {
           >
             <div>
               <label htmlFor="org-name" className="block text-[0.78rem] font-bold text-ink">Organisation name</label>
-              <input id="org-name" required placeholder="e.g. Multan Water Services" className="mt-1.5 h-10 w-full rounded-xl border border-line bg-paper px-3 text-[0.85rem] outline-none focus:border-azure" />
+              <input id="org-name" required placeholder="e.g. City Water Services" className="mt-1.5 h-10 w-full rounded-xl border border-line bg-paper px-3 text-[0.85rem] outline-none focus:border-azure" />
             </div>
             <div>
               <label htmlFor="org-type" className="block text-[0.78rem] font-bold text-ink">Type</label>
@@ -55,7 +55,7 @@ export default function OrganisationsPage() {
             </div>
             <div>
               <label htmlFor="org-city" className="block text-[0.78rem] font-bold text-ink">City</label>
-              <input id="org-city" required placeholder="e.g. Multan" className="mt-1.5 h-10 w-full rounded-xl border border-line bg-paper px-3 text-[0.85rem] outline-none focus:border-azure" />
+              <input id="org-city" required placeholder="e.g. Karachi" className="mt-1.5 h-10 w-full rounded-xl border border-line bg-paper px-3 text-[0.85rem] outline-none focus:border-azure" />
             </div>
             <button type="submit" className="h-10 rounded-full bg-coral px-5 text-[0.84rem] font-bold text-white hover:bg-[#e25438]">
               Preview submit
@@ -67,7 +67,7 @@ export default function OrganisationsPage() {
 
       <Panel
         title={`All organisations (${filtered.length})`}
-        subtitle="Click a row to preview its workspace"
+        subtitle="Onboarded organisations will appear here"
         padded={false}
         action={
           <div className="flex items-center gap-2 rounded-xl border border-line bg-paper px-3 py-2 text-muted">
@@ -83,23 +83,30 @@ export default function OrganisationsPage() {
           </div>
         }
       >
-        <DataTable
-          headers={["Organisation", "Type / City", "Zones", "Water points", "Open tickets", "Status", "Joined"]}
-          rows={filtered.map((o) => [
-            <span key="n" className="font-bold">{o.name}</span>,
-            <span key="t" className="text-muted">{o.type} · {o.city}</span>,
-            <span key="z" className="font-mono">{o.zones}</span>,
-            <span key="p" className="font-mono">{o.points.toLocaleString()}</span>,
-            <span key="o" className="font-mono">{o.openTickets}</span>,
-            <PointStatusBadge key="s" status={o.status} />,
-            <span key="j" className="font-mono text-muted">{o.joined}</span>,
-          ])}
-        />
+        {filtered.length === 0 ? (
+          <div className="px-6 py-14 text-center">
+            <p className="font-display text-[1.1rem] font-bold text-ink">No organisations yet</p>
+            <p className="mt-2 text-[0.86rem] text-muted">Onboard the first organisation to start setting up zones and water points.</p>
+          </div>
+        ) : (
+          <DataTable
+            headers={["Organisation", "Type / City", "Zones", "Water points", "Open tickets", "Status", "Joined"]}
+            rows={filtered.map((o) => [
+              <span key="n" className="font-bold">{o.name}</span>,
+              <span key="t" className="text-muted">{o.type} Â· {o.city}</span>,
+              <span key="z" className="font-mono">{o.zones}</span>,
+              <span key="p" className="font-mono">{o.points.toLocaleString()}</span>,
+              <span key="o" className="font-mono">{o.openTickets}</span>,
+              <PointStatusBadge key="s" status={o.status} />,
+              <span key="j" className="font-mono text-muted">{o.joined}</span>,
+            ])}
+          />
+        )}
       </Panel>
 
       <div className="grid gap-4 md:grid-cols-3">
         {[
-          { title: "Saylani first", body: "The starting network — 144 water points across 6 zones in Karachi.", icon: "droplet" as const },
+          { title: "Start small", body: "Begin with a single community network and add zones as you grow.", icon: "droplet" as const },
           { title: "City ready", body: "Multi-zone routing and department roles for municipal water services.", icon: "building" as const },
           { title: "Isolated data", body: "Each organisation has its own points, tickets, users, and settings.", icon: "shield" as const },
         ].map((item) => (
