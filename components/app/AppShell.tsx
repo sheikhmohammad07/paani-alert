@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useState } from "react";
 import Link from "next/link";
@@ -6,7 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { Icon, type IconName } from "@/components/Icons";
 import { Logo } from "@/components/Logo";
 import { Avatar } from "@/components/app/AppPrimitives";
-import { getRole, roles, type RoleId } from "@/lib/mock-data";
+import { getRole, roles, notifications, type RoleId } from "@/lib/mock-data";
 
 type NavItem = { label: string; href: string; icon: IconName };
 
@@ -112,7 +112,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <Icon name="arrowUpRight" size={15} />
         </Link>
         <p className="mt-2 px-3 font-mono text-[0.6rem] text-white/30">
-          UI prototype · Demo data
+          UI prototype Â· Demo data
         </p>
       </div>
     </div>
@@ -166,7 +166,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 aria-label="Search (UI preview)"
                 className="w-52 bg-transparent text-[0.8rem] text-ink outline-none placeholder:text-muted/60"
               />
-              <span className="rounded border border-line px-1 font-mono text-[0.6rem]">⌘K</span>
+              <span className="rounded border border-line px-1 font-mono text-[0.6rem]">âŒ˜K</span>
             </div>
 
             {/* Role switcher */}
@@ -223,7 +223,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               aria-label="Notifications"
             >
               <Icon name="bell" size={17} />
-              <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-coral" />
+              {notifications.some((n) => n.unread) ? <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-coral" /> : null}
             </Link>
 
             <Link href="/app/settings" className="flex items-center gap-2.5" aria-label="Account settings">
@@ -235,7 +235,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <main className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-7 sm:px-7 sm:py-9">
           {children}
           <p className="mt-10 border-t border-line pt-5 font-mono text-[0.64rem] uppercase tracking-[0.08em] text-muted/60">
-            Paani Alert · UI prototype with illustrative demo data · No backend connected
+            Paani Alert · UI preview · No backend connected
           </p>
         </main>
       </div>
@@ -257,3 +257,4 @@ function NavLink({ item, active }: { item: NavItem; active: boolean }) {
     </Link>
   );
 }
+

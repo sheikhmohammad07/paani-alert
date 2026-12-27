@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useState } from "react";
 import Link from "next/link";
@@ -26,9 +26,9 @@ export function TicketDetailView({ ticket }: { ticket: Ticket }) {
   const previewAction = (label: string) => {
     if (status !== "verified") {
       setStatus(nextStatus[status]);
-      if (status === "triage" && !assignee) setAssignee("Rafiq Ahmed");
+      if (status === "triage" && !assignee) setAssignee("Assigned technician");
     }
-    setNotice(`UI preview: "${label}" updated the local view only — no data was saved.`);
+    setNotice(`UI preview: "${label}" updated the local view only â€” no data was saved.`);
   };
 
   return (
@@ -41,8 +41,8 @@ export function TicketDetailView({ ticket }: { ticket: Ticket }) {
       </Link>
 
       <PageHeader
-        eyebrow={`Ticket ${ticket.id} · ${ticket.zone}`}
-        title={`${ticket.pointId} · ${ticket.category}`}
+        eyebrow={`Ticket ${ticket.id} Â· ${ticket.zone}`}
+        title={`${ticket.pointId} Â· ${ticket.category}`}
         description={ticket.pointName}
         actions={
           <>
@@ -72,7 +72,7 @@ export function TicketDetailView({ ticket }: { ticket: Ticket }) {
                   <FaultPhoto />
                 </div>
                 <p className="mt-2 flex items-center gap-1.5 font-mono text-[0.66rem] text-muted">
-                  <Icon name="camera" size={12} /> Before · {ticket.created}
+                  <Icon name="camera" size={12} /> Before Â· {ticket.created}
                 </p>
               </div>
               <div>
@@ -81,7 +81,7 @@ export function TicketDetailView({ ticket }: { ticket: Ticket }) {
                 </div>
                 <p className="mt-2 flex items-center gap-1.5 font-mono text-[0.66rem] text-muted">
                   <Icon name={status === "verified" ? "checkCircle" : "clock"} size={12} />
-                  {status === "verified" ? "After · flow confirmed" : "After · awaiting repair photo"}
+                  {status === "verified" ? "After Â· flow confirmed" : "After Â· awaiting repair photo"}
                 </p>
               </div>
             </div>
@@ -96,10 +96,10 @@ export function TicketDetailView({ ticket }: { ticket: Ticket }) {
                 <Icon name="sparkles" size={16} /> Gemini photo suggestion
               </p>
               <p className="mt-1.5 text-[0.86rem] text-ink">
-                Likely fault: <strong className="font-bold">{ticket.gemini}</strong> · {ticket.confidence}% confidence
+                Likely fault: <strong className="font-bold">{ticket.gemini}</strong> Â· {ticket.confidence}% confidence
               </p>
               <p className="mt-1 font-mono text-[0.66rem] text-muted">
-                Suggested parts: {ticket.parts} · Suggestion only, coordinator confirms
+                Suggested parts: {ticket.parts} Â· Suggestion only, coordinator confirms
               </p>
             </div>
           </Panel>
@@ -139,7 +139,7 @@ export function TicketDetailView({ ticket }: { ticket: Ticket }) {
         </div>
 
         <div className="space-y-5">
-          <Panel title="Ticket details" subtitle="Illustrative demo record">
+          <Panel title="Ticket details" subtitle="Ticket record">
             <dl className="space-y-3 text-[0.84rem]">
               {[
                 ["Ticket ID", ticket.id],
@@ -162,7 +162,7 @@ export function TicketDetailView({ ticket }: { ticket: Ticket }) {
                   {assignee ? (
                     <>
                       <Avatar
-                        initials={technicians.find((t) => t.name === assignee)?.initials ?? "RA"}
+                        initials={technicians.find((t) => t.name === assignee)?.initials ?? "FT"}
                         tone="bg-ocean text-white"
                         size="sm"
                       />
@@ -190,7 +190,7 @@ export function TicketDetailView({ ticket }: { ticket: Ticket }) {
             </div>
           </Panel>
 
-          <Panel title="Field action preview" subtitle="Interactive UI only — nothing is persisted">
+          <Panel title="Field action preview" subtitle="Interactive UI only â€” nothing is persisted">
             <div className="space-y-3">
               <button
                 type="button"
@@ -227,7 +227,7 @@ export function TicketDetailView({ ticket }: { ticket: Ticket }) {
                   type="button"
                   onClick={() => {
                     setNotice(note.trim()
-                      ? "UI preview: field note added to this browser view only — no data was saved."
+                      ? "UI preview: field note added to this browser view only â€” no data was saved."
                       : "Write a field note first to preview adding it.");
                     setNote("");
                   }}
@@ -243,3 +243,4 @@ export function TicketDetailView({ ticket }: { ticket: Ticket }) {
     </div>
   );
 }
+
