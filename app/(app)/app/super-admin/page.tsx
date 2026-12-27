@@ -1,11 +1,31 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import { Icon } from "@/components/Icons";
 import { PageHeader, Panel, StatCard, PointStatusBadge } from "@/components/app/AppPrimitives";
-import { organisations, tickets, waterPoints } from "@/lib/mock-data";
+import { ScreenSkeleton } from "@/components/app/Loading";
+import { getStats, listHighPriorityTickets, listOrganisations } from "@/lib/db/queries";
 
 export default function SuperAdminOverviewPage() {
-  const openTickets = tickets.filter((t) => t.status !== "verified").length;
-  const overdue = tickets.filter((t) => t.sla === "Overdue").length;
+  return (
+    <Suspense fallback={<ScreenSkeleton />}>
+      <SuperAdminOverview />
+    </Suspense>
+  );
+}
+
+async function SuperAdminOverview() {
+  const [stats, organisations, attention] = await Promise.all([
+    getStats(),
+    listOrganisations(),
+    listHighPriorityTickets(),
+  ]);
+
+  const services = [
+    { name: "Postgres (Neon)", value: "Connected" },
+    { name: "Auth (Neon Auth)", value: "Connected" },
+    { name: "QR point registry", value: stats.totalPoints > 0 ? `${stats.totalPoints} points` : "No points yet" },
+    { name: "Fault suggestions", value: stats.geminiReads > 0 ? `${stats.geminiReads} reads` : "Awaiting first photo" },
+  ];
 
   return (
     <div className="space-y-7">
@@ -32,10 +52,34 @@ export default function SuperAdminOverviewPage() {
       />
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard label="Organisations" value={String(organisations.length)} note="No organisations onboarded yet" icon="building" tone="bg-mist text-ocean" />
-        <StatCard label="Water points tracked" value={String(waterPoints.length)} note="Across 0 zones" icon="droplet" tone="bg-[#e7f8f1] text-mint" />
-        <StatCard label="Open tickets" value={String(openTickets)} note={`${overdue} overdue`} icon="clipboard" tone="bg-[#fff0ec] text-coral" />
-        <StatCard label="Gemini photo reads" value="0" note="No photo reads yet" icon="sparkles" tone="bg-[#fff7e6] text-[#a86a05]" />
+        <StatCard
+          label="Organisations"
+          value={String(stats.totalOrgs)}
+          note={stats.totalOrgs === 0 ? "No organisations onboarded yet" : "Active tenants"}
+          icon="building"
+          tone="bg-mist text-ocean"
+        />
+        <StatCard
+          label="Water points tracked"
+          value={String(stats.totalPoints)}
+          note={`Across ${stats.totalZones} zone${stats.totalZones === 1 ? "" : "s"}`}
+          icon="droplet"
+          tone="bg-[#e7f8f1] text-mint"
+        />
+        <StatCard
+          label="Open tickets"
+          value={String(stats.openTickets)}
+          note={`${stats.overdue} overdue`}
+          icon="clipboard"
+          tone="bg-[#fff0ec] text-coral"
+        />
+        <StatCard
+          label="Gemini photo reads"
+          value={String(stats.geminiReads)}
+          note={stats.geminiReads === 0 ? "No photo reads yet" : "Suggestions generated"}
+          icon="sparkles"
+          tone="bg-[#fff7e6] text-[#a86a05]"
+        />
       </div>
 
       <div className="grid gap-5 xl:grid-cols-[1.35fr_0.65fr]">
@@ -77,22 +121,17 @@ export default function SuperAdminOverviewPage() {
 
         <Panel title="System health" subtitle="Service status">
           <div className="space-y-4">
-            {[
-              { name: "Ticket service", value: "Not connected" },
-              { name: "QR point registry", value: "Not connected" },
-              { name: "Gemini photo triage", value: "Not connected" },
-              { name: "Notifications", value: "Not connected" },
-            ].map((svc) => (
+            {services.map((svc) => (
               <div key={svc.name} className="flex items-center justify-between border-b border-line pb-3 last:border-0 last:pb-0">
                 <span className="flex items-center gap-2 text-[0.84rem] font-semibold text-ink">
-                  <span className="h-2 w-2 rounded-full bg-line-strong" />
+                  <span className={`h-2 w-2 rounded-full ${svc.value === "Connected" ? "bg-mint" : "bg-amber"}`} />
                   {svc.name}
                 </span>
                 <span className="font-mono text-[0.72rem] font-bold text-muted">{svc.value}</span>
               </div>
             ))}
             <p className="rounded-xl bg-paper px-3 py-2.5 font-mono text-[0.64rem] text-muted">
-              Connect services to see live platform health.
+              {stats.totalTickets} ticket{stats.totalTickets === 1 ? "" : "s"} recorded on this branch.
             </p>
           </div>
         </Panel>
@@ -100,14 +139,14 @@ export default function SuperAdminOverviewPage() {
 
       <div className="grid gap-5 lg:grid-cols-2">
         <Panel title="Attention across tenants" subtitle="Latest high-priority tickets">
-          {tickets.filter((t) => t.priority === "High").length === 0 ? (
+          {attention.length === 0 ? (
             <div className="rounded-xl border border-dashed border-line bg-paper px-5 py-8 text-center">
               <p className="text-[0.9rem] font-bold text-ink">No high-priority tickets</p>
               <p className="mt-1 text-[0.8rem] text-muted">New high-priority reports will appear here.</p>
             </div>
           ) : (
             <div className="space-y-3">
-              {tickets.filter((t) => t.priority === "High").map((t) => (
+              {attention.map((t) => (
                 <Link
                   key={t.id}
                   href={`/app/tickets/${t.id}`}

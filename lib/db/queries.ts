@@ -215,11 +215,23 @@ export async function getTicket(id: string): Promise<Ticket | null> {
   return toTicket(row, events.get(row.id) ?? []);
 }
 
-/** Open jobs assigned to one technician. */
-export async function listTechnicianJobs(userId: string): Promise<Ticket[]> {
+/** Open jobs assigned to one technician. */export async function listTechnicianJobs(userId: string): Promise<Ticket[]> {
   const list = await rows<TicketRow>(
     `${TICKET_SELECT} where t.assignee_id = $1 and t.status <> 'verified' order by t.created_at asc`,
     [userId]
+  );
+  const events = await eventsFor(list.map((t) => t.id));
+  return list.map((t) => toTicket(t, events.get(t.id) ?? []));
+}
+
+/** Open high-priority tickets across every tenant. */
+export async function listHighPriorityTickets(limit = 8): Promise<Ticket[]> {
+  const list = await rows<TicketRow>(
+    `${TICKET_SELECT}
+      where t.priority = 'High' and t.status <> 'verified'
+      order by t.created_at desc
+      limit $1`,
+    [limit]
   );
   const events = await eventsFor(list.map((t) => t.id));
   return list.map((t) => toTicket(t, events.get(t.id) ?? []));
@@ -582,6 +594,62 @@ export async function getRepairTrend(): Promise<{ week: string; hours: number }[
   return list
     .filter((w) => w.hours !== null)
     .map((w) => ({ week: w.week, hours: Number(w.hours) }));
+}
+
+export type TechnicianStats = {
+  assignedToday: number;
+  verifiedThisWeek: number;
+  avgRepairHours: number | null;
+  overdue: number;
+  zonesCovered: number;
+};
+
+/** Personal workload numbers for one technician's dashboard. */
+export async function getTechnicianStats(userId: string): Promise<TechnicianStats> {
+  const row = await one<{
+    assigned_today: number;
+    verified_week: number;
+    avg_hours: number | null;
+    overdue: number;
+    zones: number;
+  }>(
+    `select (select count(*) from tickets t
+              where t.assignee_id = $1 and t.created_at > date_trunc('day', now()))::int as assigned_today,
+            (select count(*) from tickets t
+              where t.assignee_id = $1 and t.verified_at > now() - interval '7 days')::int as verified_week,
+            (select avg(extract(epoch from (t.verified_at - t.created_at)) / 3600)
+               from tickets t
+              where t.assignee_id = $1 and t.verified_at is not null)::float as avg_hours,
+            (select count(*) from tickets t
+              where t.assignee_id = $1 and t.status <> 'verified'
+                and t.created_at + make_interval(hours => t.sla_hours) < now())::int as overdue,
+            (select count(distinct t.zone) from tickets t where t.assignee_id = $1)::int as zones`,
+    [userId]
+  );
+
+  return {
+    assignedToday: row?.assigned_today ?? 0,
+    verifiedThisWeek: row?.verified_week ?? 0,
+    avgRepairHours: row?.avg_hours ?? null,
+    overdue: row?.overdue ?? 0,
+    zonesCovered: row?.zones ?? 0,
+  };
+}
+
+/** The job a technician is currently working, if any. */
+export async function getActiveTechnicianJob(userId: string): Promise<Ticket | null> {
+  const row = await one<TicketRow>(
+    `${TICKET_SELECT}
+      where t.assignee_id = $1
+        and t.status in ('assigned', 'on-site', 'in-repair')
+      order by case t.status when 'in-repair' then 0 when 'on-site' then 1 else 2 end,
+               t.created_at asc
+      limit 1`,
+    [userId]
+  );
+  if (!row) return null;
+  const events = await eventsFor([row.id]);
+  return toTicket(row, events.get(row.id) ?? []);
 }
 
 

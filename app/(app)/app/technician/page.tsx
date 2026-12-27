@@ -1,17 +1,36 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import { Icon } from "@/components/Icons";
 import { PageHeader, Panel, StatCard, FaultPhoto, PointStatusBadge } from "@/components/app/AppPrimitives";
-import { statusMeta, tickets } from "@/lib/mock-data";
+import { ScreenSkeleton } from "@/components/app/Loading";
+import { getTechnicianStats, listTechnicianJobs } from "@/lib/db/queries";
+import { getSessionProfile } from "@/lib/db/session";
+import { formatDuration } from "@/lib/format";
+import { statusMeta } from "@/lib/mock-data";
 
 export default function TechnicianJobsPage() {
-  const myJobs = tickets.filter((t) => t.status !== "verified");
+  return (
+    <Suspense fallback={<ScreenSkeleton />}>
+      <TechnicianJobs />
+    </Suspense>
+  );
+}
+
+async function TechnicianJobs() {
+  const session = await getSessionProfile();
+  const userId = session?.user.id ?? "";
+
+  const [jobs, stats] = await Promise.all([
+    listTechnicianJobs(userId),
+    getTechnicianStats(userId),
+  ]);
 
   return (
     <div className="space-y-7">
       <PageHeader
         eyebrow="Field Technician"
         title="My repair jobs"
-        description="Today's assigned water point repairs, in the order you should visit them. Photos and notes stay in the ticket timeline."
+        description="Assigned water point repairs in the order you should visit them. Photos and notes stay in the ticket timeline."
         actions={
           <Link
             href="/app/technician/active"
@@ -23,26 +42,52 @@ export default function TechnicianJobsPage() {
       />
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard label="Assigned today" value={String(myJobs.length)} note="No jobs assigned yet" icon="clipboard" tone="bg-mist text-ocean" />
-        <StatCard label="Verified this week" value="0" note="No verified repairs yet" icon="checkCircle" tone="bg-[#e7f8f1] text-mint" />
-        <StatCard label="Avg repair time" value="—" note="No repair data yet" icon="clock" tone="bg-[#fff7e6] text-[#a86a05]" />
-        <StatCard label="Parts in van" value="0" note="No parts tracked yet" icon="wrench" tone="bg-[#fff0ec] text-coral" />
+        <StatCard
+          label="Open assignments"
+          value={String(jobs.length)}
+          note={stats.assignedToday > 0 ? `${stats.assignedToday} added today` : "Nothing new today"}
+          icon="clipboard"
+          tone="bg-mist text-ocean"
+        />
+        <StatCard
+          label="Verified this week"
+          value={String(stats.verifiedThisWeek)}
+          note={stats.verifiedThisWeek === 0 ? "No verified repairs yet" : "Flow confirmed and closed"}
+          icon="checkCircle"
+          tone="bg-[#e7f8f1] text-mint"
+        />
+        <StatCard
+          label="Avg repair time"
+          value={formatDuration(stats.avgRepairHours)}
+          note={stats.avgRepairHours === null ? "No repair data yet" : "Report to verified fix"}
+          icon="clock"
+          tone="bg-[#fff7e6] text-[#a86a05]"
+        />
+        <StatCard
+          label="Overdue jobs"
+          value={String(stats.overdue)}
+          note={`${stats.zonesCovered} zone${stats.zonesCovered === 1 ? "" : "s"} covered`}
+          icon="wrench"
+          tone="bg-[#fff0ec] text-coral"
+        />
       </div>
 
       <div className="grid gap-5 xl:grid-cols-[1.35fr_0.65fr]">
         <div className="space-y-4">
           <div className="flex items-center justify-between">
             <h2 className="font-display text-[1.15rem] font-bold text-ink">Job queue</h2>
-            <span className="font-mono text-[0.68rem] text-muted">{myJobs.length} jobs</span>
+            <span className="font-mono text-[0.68rem] text-muted">{jobs.length} jobs</span>
           </div>
 
-          {myJobs.length === 0 ? (
+          {jobs.length === 0 ? (
             <div className="rounded-[20px] border border-dashed border-line bg-white px-6 py-14 text-center">
               <p className="font-display text-[1.1rem] font-bold text-ink">No jobs assigned</p>
-              <p className="mt-2 text-[0.86rem] text-muted">When a coordinator assigns a repair, it will show up here.</p>
+              <p className="mt-2 text-[0.86rem] text-muted">
+                When a coordinator assigns a repair to you, it will show up here.
+              </p>
             </div>
           ) : (
-            myJobs.map((t) => {
+            jobs.map((t) => {
               const active = t.status === "in-repair";
               return (
                 <article
@@ -61,6 +106,9 @@ export default function TechnicianJobsPage() {
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="font-mono text-[0.72rem] font-bold text-ocean">{t.id}</span>
                       <PointStatusBadge status={statusMeta[t.status].label} />
+                      {t.sla === "Overdue" ? (
+                        <span className="rounded-full bg-coral px-2 py-0.5 text-[0.64rem] font-bold text-white">Overdue</span>
+                      ) : null}
                     </div>
                     <h3 className="mt-2 font-display text-[1.02rem] font-bold text-ink">
                       {t.pointId} · {t.category}
@@ -83,10 +131,26 @@ export default function TechnicianJobsPage() {
 
         <div className="space-y-5">
           <Panel title="Today's route" subtitle="Your assigned stops">
-            <div className="rounded-xl border border-dashed border-line bg-paper px-4 py-8 text-center">
-              <p className="text-[0.86rem] font-bold text-ink">No route yet</p>
-              <p className="mt-1 text-[0.78rem] text-muted">Assigned jobs will build your route for the day.</p>
-            </div>
+            {jobs.length === 0 ? (
+              <div className="rounded-xl border border-dashed border-line bg-paper px-4 py-8 text-center">
+                <p className="text-[0.86rem] font-bold text-ink">No route yet</p>
+                <p className="mt-1 text-[0.78rem] text-muted">Assigned jobs will build your route for the day.</p>
+              </div>
+            ) : (
+              <ol className="space-y-3">
+                {jobs.map((t, i) => (
+                  <li key={t.id} className="flex items-start gap-3 rounded-xl border border-line bg-paper p-3.5">
+                    <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-ocean font-mono text-[0.68rem] font-bold text-white">
+                      {i + 1}
+                    </span>
+                    <div className="min-w-0">
+                      <p className="truncate text-[0.84rem] font-bold text-ink">{t.pointName}</p>
+                      <p className="font-mono text-[0.64rem] text-muted">{t.zone} · {t.pointId}</p>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            )}
           </Panel>
 
           <Panel title="Field checklist" subtitle="Before you leave a water point">

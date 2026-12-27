@@ -6,7 +6,8 @@ import { usePathname, useRouter } from "next/navigation";
 import { Icon, type IconName } from "@/components/Icons";
 import { Logo } from "@/components/Logo";
 import { Avatar } from "@/components/app/AppPrimitives";
-import { getRole, roles, notifications, type RoleId } from "@/lib/mock-data";
+import { SignOutButton } from "@/components/app/SignOutButton";
+import { getRole, roles, type RoleId } from "@/lib/mock-data";
 
 type NavItem = { label: string; href: string; icon: IconName };
 
@@ -56,7 +57,14 @@ const navByRole: Record<RoleId, NavItem[]> = {
 
 const roleHomeNav: NavItem = { label: "Role workspace", href: "/app", icon: "grid" };
 
-export function AppShell({ children }: { children: React.ReactNode }) {
+export function AppShell({
+  children,
+  badge = null,
+}: {
+  children: React.ReactNode;
+  /** Unread-notification dot, streamed in as a server component. */
+  badge?: React.ReactNode;
+}) {
   const pathname = usePathname();
   const router = useRouter();
   const [switcherOpen, setSwitcherOpen] = useState(false);
@@ -111,6 +119,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           Back to website
           <Icon name="arrowUpRight" size={15} />
         </Link>
+        <div className="mt-1">
+          <SignOutButton />
+        </div>
         <p className="mt-2 px-3 font-mono text-[0.6rem] text-white/30">
           Neon Auth · Neon Postgres
         </p>
@@ -223,7 +234,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               aria-label="Notifications"
             >
               <Icon name="bell" size={17} />
-              {notifications.some((n) => n.unread) ? <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-coral" /> : null}
+              {badge}
             </Link>
 
             <Link href="/app/settings" className="flex items-center gap-2.5" aria-label="Account settings">
