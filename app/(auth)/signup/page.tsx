@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AuthFrame } from "@/components/auth/AuthFrame";
 import { Icon, type IconName } from "@/components/Icons";
+import { authClient } from "@/lib/auth/client";
 import { roles, type RoleId } from "@/lib/mock-data";
 
 const roleChoices: { id: RoleId; icon: IconName; blurb: string }[] = [
@@ -15,6 +16,8 @@ const roleChoices: { id: RoleId; icon: IconName; blurb: string }[] = [
   { id: "reporter", icon: "camera", blurb: "Report faults by QR or map and follow progress" },
 ];
 
+const SIGNUP_PROFILE_KEY = "paani.signup-profile";
+
 export default function SignupPage() {
   const router = useRouter();
   const [selected, setSelected] = useState<RoleId>("coordinator");
@@ -23,15 +26,37 @@ export default function SignupPage() {
   const [org, setOrg] = useState("Saylani Water Points");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
+  const [pending, setPending] = useState(false);
 
-  const submit = (e: React.FormEvent) => {
+  const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim() || !email.trim() || password.length < 6) {
-      setError("Please complete your name, email, and a password of at least 6 characters.");
+    if (!name.trim() || !email.trim() || password.length < 8) {
+      setError("Please complete your name, email, and a password of at least 8 characters.");
       return;
     }
     setError("");
+    setPending(true);
+    const { error } = await authClient.signUp.email({
+      email: email.trim(),
+      password,
+      name: name.trim(),
+    });
+    if (error) {
+      setPending(false);
+      setError(error.message ?? "Could not create the account. Try a different email.");
+      return;
+    }
+    // Stash the chosen role/organisation until the profile row is written on first sign-in.
+    try {
+      localStorage.setItem(
+        SIGNUP_PROFILE_KEY,
+        JSON.stringify({ role: selected, org, name: name.trim() })
+      );
+    } catch {
+      // storage unavailable — role sync is best-effort
+    }
     router.push(roles.find((r) => r.id === selected)?.home ?? "/app");
+    router.refresh();
   };
 
   return (
@@ -44,7 +69,8 @@ export default function SignupPage() {
           Set up your Paani Alert role
         </h1>
         <p className="mt-2.5 text-[0.9rem] leading-[1.7] text-muted">
-          Choose how you work with water points. This is a UI preview — no account is created.
+          Choose how you work with water points. Your account is created securely with your
+          organisation&apos;s workspace.
         </p>
       </div>
 
@@ -101,7 +127,7 @@ export default function SignupPage() {
               required
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="Ayesha Khan"
+              placeholder="Your full name"
               className="mt-2 h-11 w-full rounded-xl border border-line bg-white px-3.5 text-[0.9rem] outline-none focus:border-azure"
             />
           </div>
@@ -148,7 +174,7 @@ export default function SignupPage() {
             required
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            placeholder="At least 6 characters"
+            placeholder="At least 8 characters"
             className="mt-2 h-11 w-full rounded-xl border border-line bg-white px-3.5 text-[0.9rem] outline-none focus:border-azure"
           />
         </div>
@@ -161,15 +187,21 @@ export default function SignupPage() {
 
         <label className="flex items-start gap-2.5 text-[0.8rem] leading-[1.5] text-muted">
           <input type="checkbox" required className="mt-0.5 h-4 w-4 accent-[#0e6b7e]" />
-          I understand this is a UI-only prototype and no account or data will be stored.
+          I agree to use Paani Alert only for legitimate water point reporting and repair
+          coordination for my organisation.
         </label>
 
         <button
           type="submit"
-          className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-coral text-[0.92rem] font-bold text-white transition-colors hover:bg-[#e25438]"
+          disabled={pending}
+          className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-coral text-[0.92rem] font-bold text-white transition-colors hover:bg-[#e25438] disabled:cursor-not-allowed disabled:opacity-60"
         >
-          Continue to {selected === "reporter" ? "report a fault" : "workspace"}{" "}
-          <Icon name="arrowRight" size={16} />
+          {pending ? "Creating account…" : (
+            <>
+              Continue to {selected === "reporter" ? "report a fault" : "workspace"}{" "}
+              <Icon name="arrowRight" size={16} />
+            </>
+          )}
         </button>
       </form>
 

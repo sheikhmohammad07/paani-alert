@@ -4,10 +4,26 @@ import { useState } from "react";
 import Link from "next/link";
 import { AuthFrame } from "@/components/auth/AuthFrame";
 import { Icon } from "@/components/Icons";
+import { authClient } from "@/lib/auth/client";
 
 export default function ForgotPasswordPage() {
   const [sent, setSent] = useState(false);
   const [email, setEmail] = useState("");
+  const [error, setError] = useState("");
+  const [pending, setPending] = useState(false);
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError("");
+    setPending(true);
+    const { error } = await authClient.forgetPassword({ email: email.trim() });
+    setPending(false);
+    if (error) {
+      setError(error.message ?? "Could not start the reset. Try again in a moment.");
+      return;
+    }
+    setSent(true);
+  };
 
   return (
     <AuthFrame sideEyebrow="Account recovery" sideTitle="Back to your" sideAccent="workspace.">
@@ -20,9 +36,8 @@ export default function ForgotPasswordPage() {
             Check your inbox
           </h1>
           <p className="mt-3 text-[0.9rem] leading-[1.7] text-muted">
-            This is a UI-only preview, so no email was sent to{" "}
-            <strong className="font-bold text-ink">{email}</strong>. In a live app, a reset
-            link would arrive here.
+            If an account exists for <strong className="font-bold text-ink">{email}</strong>,
+            a password reset link is on its way.
           </p>
           <Link
             href="/login"
@@ -41,17 +56,11 @@ export default function ForgotPasswordPage() {
               Forgot your password?
             </h1>
             <p className="mt-2.5 text-[0.9rem] leading-[1.7] text-muted">
-              Enter your email and we&apos;ll show you what a reset confirmation looks like.
+              Enter your email and we&apos;ll send you a secure link to set a new password.
             </p>
           </div>
 
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              setSent(true);
-            }}
-            className="mt-8 space-y-5"
-          >
+          <form onSubmit={submit} className="mt-8 space-y-5">
             <div>
               <label htmlFor="reset-email" className="block text-[0.8rem] font-bold text-ink">
                 Email address
@@ -66,11 +75,19 @@ export default function ForgotPasswordPage() {
                 className="mt-2 h-11 w-full rounded-xl border border-line bg-white px-3.5 text-[0.9rem] outline-none focus:border-azure"
               />
             </div>
+
+            {error ? (
+              <p className="rounded-xl border border-[#f9d4ca] bg-[#fff0ec] px-3.5 py-2.5 text-[0.8rem] font-semibold text-[#c8472e]">
+                {error}
+              </p>
+            ) : null}
+
             <button
               type="submit"
-              className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-coral text-[0.92rem] font-bold text-white transition-colors hover:bg-[#e25438]"
+              disabled={pending}
+              className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-coral text-[0.92rem] font-bold text-white transition-colors hover:bg-[#e25438] disabled:cursor-not-allowed disabled:opacity-60"
             >
-              Preview reset link <Icon name="send" size={16} />
+              {pending ? "Sending…" : "Send reset link"} <Icon name="send" size={16} />
             </button>
           </form>
 

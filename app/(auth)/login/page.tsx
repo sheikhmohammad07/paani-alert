@@ -5,24 +5,37 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AuthFrame } from "@/components/auth/AuthFrame";
 import { Icon } from "@/components/Icons";
-import { Avatar } from "@/components/app/AppPrimitives";
-import { roles } from "@/lib/mock-data";
+import { authClient } from "@/lib/auth/client";
 
 export default function LoginPage() {
   const router = useRouter();
-  const [email, setEmail] = useState("ayesha@saylani.org");
-  const [password, setPassword] = useState("demo1234");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [remember, setRemember] = useState(true);
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
+  const [pending, setPending] = useState(false);
 
-  const submit = (e: React.FormEvent) => {
+  const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!email.trim() || password.length < 6) {
-      setError("Enter an email and a password of at least 6 characters.");
+    if (!email.trim() || password.length < 8) {
+      setError("Enter an email and a password of at least 8 characters.");
       return;
     }
     setError("");
+    setPending(true);
+    const { error } = await authClient.signIn.email({
+      email: email.trim(),
+      password,
+      rememberMe: remember,
+    });
+    setPending(false);
+    if (error) {
+      setError(error.message ?? "Could not sign in. Check your email and password.");
+      return;
+    }
     router.push("/app");
+    router.refresh();
   };
 
   return (
@@ -35,7 +48,7 @@ export default function LoginPage() {
           Welcome back to Paani Alert
         </h1>
         <p className="mt-2.5 text-[0.9rem] leading-[1.7] text-muted">
-          Sign in to your workspace or jump straight into a role preview below.
+          Sign in to your workspace to review reports, assignments, and repairs.
         </p>
       </div>
 
@@ -50,6 +63,7 @@ export default function LoginPage() {
             required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
+            placeholder="you@organisation.org"
             className="mt-2 h-11 w-full rounded-xl border border-line bg-white px-3.5 text-[0.9rem] text-ink outline-none transition-colors focus:border-azure"
           />
         </div>
@@ -70,6 +84,7 @@ export default function LoginPage() {
               required
               value={password}
               onChange={(e) => setPassword(e.target.value)}
+              placeholder="At least 8 characters"
               className="h-11 w-full rounded-xl border border-line bg-white pl-3.5 pr-11 text-[0.9rem] text-ink outline-none transition-colors focus:border-azure"
             />
             <button
@@ -90,42 +105,23 @@ export default function LoginPage() {
         ) : null}
 
         <label className="flex items-center gap-2.5 text-[0.82rem] text-muted">
-          <input type="checkbox" defaultChecked className="h-4 w-4 accent-[#0e6b7e]" />
+          <input
+            type="checkbox"
+            checked={remember}
+            onChange={(e) => setRemember(e.target.checked)}
+            className="h-4 w-4 accent-[#0e6b7e]"
+          />
           Keep me signed in on this device
         </label>
 
         <button
           type="submit"
-          className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-coral text-[0.92rem] font-bold text-white transition-colors hover:bg-[#e25438]"
+          disabled={pending}
+          className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-coral text-[0.92rem] font-bold text-white transition-colors hover:bg-[#e25438] disabled:cursor-not-allowed disabled:opacity-60"
         >
-          Sign in <Icon name="arrowRight" size={16} />
+          {pending ? "Signing in…" : "Sign in"} <Icon name="arrowRight" size={16} />
         </button>
       </form>
-
-      <div className="my-8 flex items-center gap-3">
-        <span className="h-px flex-1 bg-line" />
-        <span className="font-mono text-[0.64rem] uppercase tracking-[0.1em] text-muted">
-          Or preview a role
-        </span>
-        <span className="h-px flex-1 bg-line" />
-      </div>
-
-      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-        {roles.map((r) => (
-          <Link
-            key={r.id}
-            href={r.home}
-            className="flex items-center gap-2.5 rounded-xl border border-line bg-white px-3 py-2.5 transition-colors hover:border-azure hover:bg-ice"
-          >
-            <Avatar initials={r.initials} tone={r.accent} size="sm" />
-            <span className="min-w-0 flex-1">
-              <span className="block truncate text-[0.78rem] font-bold text-ink">{r.label}</span>
-              <span className="block truncate font-mono text-[0.6rem] text-muted">{r.user}</span>
-            </span>
-            <Icon name="arrowUpRight" size={14} className="text-ocean" />
-          </Link>
-        ))}
-      </div>
 
       <p className="mt-7 text-center text-[0.86rem] text-muted">
         New to Paani Alert?{" "}
