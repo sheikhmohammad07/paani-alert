@@ -75,6 +75,38 @@ export function timelineTitleFor(status: TicketStatus): string {
   return TIMELINE_STEPS.find((s) => s.status === status)?.title ?? "Report received";
 }
 
+/** The canonical event written when a ticket reaches `status`. */
+export function timelineStepFor(status: TicketStatus): { title: string; detail: string } {
+  const step = TIMELINE_STEPS.find((s) => s.status === status);
+  return { title: step?.title ?? "Report received", detail: step?.detail ?? "" };
+}
+
+/** True when an event title belongs to the six-step repair timeline. */
+export function isTimelineStepTitle(title: string): boolean {
+  return TIMELINE_STEPS.some((step) => step.title === title);
+}
+
+export type TicketActivity = {
+  title: string;
+  detail: string;
+  state: string;
+  occurred_at: Date;
+};
+
+/**
+ * Every event on a ticket, oldest first — includes notes and field updates
+ * that sit outside the six canonical timeline steps.
+ */
+export async function listTicketActivity(ticketId: string): Promise<TicketActivity[]> {
+  return rows<TicketActivity>(
+    `select title, detail, state, occurred_at
+       from ticket_events
+      where ticket_id = $1
+      order by occurred_at asc, id asc`,
+    [ticketId]
+  );
+}
+
 export function slaLabel(
   createdAt: Date,
   slaHours: number,
@@ -104,6 +136,7 @@ type TicketRow = {
   reporter_phone: string | null;
   note: string | null;
   photo_url: string | null;
+  after_photo_url: string | null;
   gemini_suggestion: string | null;
   gemini_confidence: number | null;
   parts: string | null;
@@ -157,6 +190,8 @@ function toTicket(row: TicketRow, events: EventRow[]): Ticket {
     elapsed: elapsedSince(row.created_at),
     sla: slaLabel(row.created_at, row.sla_hours, status),
     note: row.note?.trim() || "No description was provided with this report.",
+    photoUrl: row.photo_url,
+    afterPhotoUrl: row.after_photo_url,
     gemini: row.gemini_suggestion ?? "",
     confidence: row.gemini_confidence ?? 0,
     parts: row.parts ?? "",
@@ -294,6 +329,7 @@ const NOTIFICATION_TONES = new Set(["alert", "progress", "done", "neutral"]);
 
 function toNotification(row: NotificationRow): NotificationItem {
   return {
+    id: row.id,
     title: row.title,
     body: row.body,
     time: relativeTime(row.created_at),
@@ -302,12 +338,13 @@ function toNotification(row: NotificationRow): NotificationItem {
   };
 }
 
-/** Activity for one user plus broadcast updates. */
+/** Activity targeted at one user. Signed-out callers get an empty list. */
 export async function listNotifications(userId: string | null): Promise<NotificationItem[]> {
+  if (!userId) return [];
   const list = await rows<NotificationRow>(
     `select id, title, body, tone, read, created_at
        from notifications
-      where ($1::uuid is null or user_id = $1 or user_id is null)
+      where user_id = $1
       order by created_at desc
       limit 100`,
     [userId]

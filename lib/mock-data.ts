@@ -101,6 +101,8 @@ export type Ticket = {
   elapsed: string;
   sla: string;
   note: string;
+  photoUrl: string | null;
+  afterPhotoUrl: string | null;
   gemini: string;
   confidence: number;
   parts: string;
@@ -168,6 +170,7 @@ export type DirectoryUser = {
 export const directoryUsers: DirectoryUser[] = [];
 
 export type NotificationItem = {
+  id: number;
   title: string;
   body: string;
   time: string;

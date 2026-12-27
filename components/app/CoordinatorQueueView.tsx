@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { Icon } from "@/components/Icons";
 import { PageHeader, Avatar, FaultPhoto, PointStatusBadge } from "@/components/app/AppPrimitives";
+import { assignTicket } from "@/lib/actions/tickets";
 import { statusMeta, type Technician, type Ticket } from "@/lib/mock-data";
 
 const filters = ["All open", "New", "In triage", "Assigned", "Overdue"] as const;
@@ -17,7 +18,8 @@ export function CoordinatorQueueView({
 }) {
   const [filter, setFilter] = useState<(typeof filters)[number]>("All open");
   const [assigning, setAssigning] = useState<Ticket | null>(null);
-  const [assignedMap, setAssignedMap] = useState<Record<string, string>>({});
+  const [pendingId, setPendingId] = useState<string | null>(null);
+  const [error, setError] = useState("");
 
   const visible = tickets.filter((t) => {
     if (t.status === "verified") return false;
@@ -31,6 +33,19 @@ export function CoordinatorQueueView({
   const initialsFor = (name: string) =>
     technicians.find((x) => x.name === name)?.initials ??
     name.split(" ").map((p) => p[0]).join("").slice(0, 2).toUpperCase();
+
+  const assign = async (technicianUserId: string) => {
+    if (!assigning) return;
+    setPendingId(assigning.id);
+    setError("");
+    const result = await assignTicket(assigning.id, technicianUserId);
+    setPendingId(null);
+    if (!result.ok) {
+      setError(result.error);
+      return;
+    }
+    setAssigning(null);
+  };
 
   return (
     <div className="space-y-7">
@@ -84,7 +99,7 @@ export function CoordinatorQueueView({
       ) : (
         <div className="space-y-3">
           {visible.map((t) => {
-            const assignee = assignedMap[t.id] ?? t.assignee;
+            const assignee = t.assignee;
             return (
               <div
                 key={t.id}
@@ -181,6 +196,11 @@ export function CoordinatorQueueView({
             <p className="mt-5 text-[0.78rem] font-bold uppercase tracking-[0.08em] text-muted">
               Choose a technician
             </p>
+            {error ? (
+              <p className="mt-2.5 rounded-xl border border-[#f9d4ca] bg-[#fff0ec] px-3.5 py-2.5 text-[0.8rem] font-semibold text-[#c8472e]">
+                {error}
+              </p>
+            ) : null}
             <div className="mt-2.5 space-y-2">
               {technicians.length === 0 ? (
                 <p className="rounded-xl border border-dashed border-line bg-paper px-4 py-6 text-center text-[0.82rem] text-muted">
@@ -191,11 +211,9 @@ export function CoordinatorQueueView({
                   <button
                     key={tech.userId}
                     type="button"
-                    onClick={() => {
-                      setAssignedMap((m) => ({ ...m, [assigning.id]: tech.name }));
-                      setAssigning(null);
-                    }}
-                    className="flex w-full items-center gap-3 rounded-xl border border-line px-3.5 py-3 text-left transition-colors hover:border-azure hover:bg-ice"
+                    disabled={pendingId !== null}
+                    onClick={() => assign(tech.userId)}
+                    className="flex w-full items-center gap-3 rounded-xl border border-line px-3.5 py-3 text-left transition-colors hover:border-azure hover:bg-ice disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     <Avatar initials={tech.initials} tone="bg-ocean text-white" size="sm" />
                     <span className="min-w-0 flex-1">
@@ -204,7 +222,9 @@ export function CoordinatorQueueView({
                         {tech.zone} · {tech.active} active · avg {tech.avg}
                       </span>
                     </span>
-                    <span className="font-mono text-[0.66rem] font-semibold text-ocean">Assign →</span>
+                    <span className="font-mono text-[0.66rem] font-semibold text-ocean">
+                      {pendingId === assigning.id ? "Assigning…" : "Assign →"}
+                    </span>
                   </button>
                 ))
               )}

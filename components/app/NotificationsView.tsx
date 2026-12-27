@@ -2,8 +2,10 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Icon, type IconName } from "@/components/Icons";
 import { PageHeader, Panel } from "@/components/app/AppPrimitives";
+import { markAllNotificationsRead, setNotificationRead } from "@/lib/actions/tickets";
 import type { NotificationItem } from "@/lib/mock-data";
 
 const toneIcons: Record<string, IconName> = {
@@ -21,19 +23,46 @@ const toneClasses: Record<string, string> = {
 };
 
 export function NotificationsView({ notifications }: { notifications: NotificationItem[] }) {
-  const [readOverrides, setReadOverrides] = useState<Record<number, boolean>>({});
+  const router = useRouter();
+  const [overrides, setOverrides] = useState<Record<number, boolean>>({});
   const [filter, setFilter] = useState<"all" | "unread">("all");
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState("");
 
-  const isRead = (index: number) => readOverrides[index] ?? !notifications[index].unread;
+  const isRead = (item: NotificationItem) => overrides[item.id] ?? !item.unread;
   const unreadCount = useMemo(
-    () => notifications.filter((_, i) => !isRead(i)).length,
+    () => notifications.filter((n) => !isRead(n)).length,
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [notifications, readOverrides]
+    [notifications, overrides]
   );
 
-  const visible = notifications
-    .map((n, index) => ({ n, index }))
-    .filter(({ index }) => filter === "all" || !isRead(index));
+  const visible = notifications.filter((n) => filter === "all" || !isRead(n));
+
+  const markAll = async () => {
+    setPending(true);
+    setError("");
+    const result = await markAllNotificationsRead();
+    setPending(false);
+    if (!result.ok) {
+      setError(result.error);
+      return;
+    }
+    setOverrides(Object.fromEntries(notifications.map((n) => [n.id, true])));
+    router.refresh();
+  };
+
+  const toggle = async (item: NotificationItem) => {
+    const next = !isRead(item);
+    setOverrides((o) => ({ ...o, [item.id]: next }));
+    setError("");
+    const result = await setNotificationRead(item.id, next);
+    if (!result.ok) {
+      setError(result.error);
+      setOverrides((o) => ({ ...o, [item.id]: !next }));
+      return;
+    }
+    router.refresh();
+  };
 
   return (
     <div className="space-y-7">
@@ -44,15 +73,21 @@ export function NotificationsView({ notifications }: { notifications: Notificati
         actions={
           <button
             type="button"
-            onClick={() =>
-              setReadOverrides(Object.fromEntries(notifications.map((_, i) => [i, true])))
-            }
-            className="inline-flex h-10 items-center gap-2 rounded-full border border-line bg-white px-5 text-[0.85rem] font-bold text-ink hover:bg-mist"
+            onClick={markAll}
+            disabled={pending || unreadCount === 0}
+            className="inline-flex h-10 items-center gap-2 rounded-full border border-line bg-white px-5 text-[0.85rem] font-bold text-ink hover:bg-mist disabled:cursor-not-allowed disabled:opacity-50"
           >
-            <Icon name="check" size={15} className="text-ocean" /> Mark all read
+            <Icon name="check" size={15} className="text-ocean" />
+            {pending ? "Marking…" : "Mark all read"}
           </button>
         }
       />
+
+      {error ? (
+        <p className="rounded-xl border border-[#f9d4ca] bg-[#fff0ec] px-4 py-3 text-[0.82rem] font-semibold text-[#c8472e]">
+          {error}
+        </p>
+      ) : null}
 
       <div className="flex flex-wrap items-center gap-2">
         {([
@@ -89,10 +124,10 @@ export function NotificationsView({ notifications }: { notifications: Notificati
           </div>
         ) : (
           <div className="divide-y divide-line">
-            {visible.map(({ n, index }) => {
-              const read = isRead(index);
+            {visible.map((n) => {
+              const read = isRead(n);
               return (
-                <div key={`${n.title}-${index}`} className={`flex gap-4 px-1 py-4 ${read ? "opacity-75" : ""}`}>
+                <div key={n.id} className={`flex gap-4 px-1 py-4 ${read ? "opacity-75" : ""}`}>
                   <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl ${toneClasses[n.tone]}`}>
                     <Icon name={toneIcons[n.tone]} size={18} />
                   </span>
@@ -109,7 +144,7 @@ export function NotificationsView({ notifications }: { notifications: Notificati
                       </Link>
                       <button
                         type="button"
-                        onClick={() => setReadOverrides((r) => ({ ...r, [index]: !read }))}
+                        onClick={() => toggle(n)}
                         className="font-bold text-ocean hover:text-ink"
                       >
                         {read ? "Mark unread" : "Mark read"}

@@ -1,10 +1,16 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Icon } from "@/components/Icons";
 import { StatusPill } from "@/components/ui";
 import { PageHeader, Panel, FaultPhoto, QrPlate } from "@/components/app/AppPrimitives";
+import {
+  addTicketNote,
+  advanceTicketStatus,
+  uploadRepairPhoto,
+} from "@/lib/actions/tickets";
 import { statusMeta, type Ticket, type TicketStatus, type WaterPoint } from "@/lib/mock-data";
 
 const steps = [
@@ -14,23 +20,71 @@ const steps = [
   "Restored water flow & checked pressure",
 ];
 
+const nextStep: Partial<Record<TicketStatus, { to: TicketStatus; label: string; icon: "mapPin" | "wrench" | "checkCircle" }>> = {
+  assigned: { to: "on-site", label: "Arrived on site", icon: "mapPin" },
+  "on-site": { to: "in-repair", label: "Repair started", icon: "wrench" },
+  "in-repair": { to: "verified", label: "Mark fixed & request verification", icon: "checkCircle" },
+};
+
 export function ActiveJobView({ ticket, point }: { ticket: Ticket; point: WaterPoint | null }) {
+  const router = useRouter();
+  const fileRef = useRef<HTMLInputElement>(null);
   const [checked, setChecked] = useState<boolean[]>([false, false, false, false]);
-  const [afterPhoto, setAfterPhoto] = useState<string | null>(null);
+  const [afterPhoto, setAfterPhoto] = useState<string | null>(ticket.afterPhotoUrl);
   const [note, setNote] = useState("");
   const [notice, setNotice] = useState("");
-  const [status, setStatus] = useState<TicketStatus>(ticket.status);
+  const [error, setError] = useState("");
+  const [pending, setPending] = useState(false);
 
-  const handlePhoto = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const status = ticket.status;
+  const action = nextStep[status];
+
+  const handlePhoto = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    setAfterPhoto(file.name);
-    setNotice(`UI preview: attached "${file.name}" as the after-photo. No file was uploaded.`);
+    setPending(true);
+    setError("");
+    const result = await uploadRepairPhoto(ticket.id, file);
+    setPending(false);
+    if (!result.ok) {
+      setError(result.error);
+      return;
+    }
+    setAfterPhoto(result.data.url);
+    setNotice("After-photo attached to the ticket.");
+    router.refresh();
   };
 
-  const advance = (label: string, next: "on-site" | "in-repair" | "verified") => {
-    setStatus(next);
-    setNotice(`UI preview: "${label}" changed the local status only — no backend was contacted.`);
+  const advance = async () => {
+    if (!action) return;
+    setPending(true);
+    setError("");
+    const result = await advanceTicketStatus(ticket.id, action.to);
+    setPending(false);
+    if (!result.ok) {
+      setError(result.error);
+      return;
+    }
+    setNotice(`Ticket moved to ${statusMeta[result.data.status].label}.`);
+    router.refresh();
+  };
+
+  const saveNote = async () => {
+    if (note.trim().length < 2) {
+      setError("Write a short field note first.");
+      return;
+    }
+    setPending(true);
+    setError("");
+    const result = await addTicketNote(ticket.id, note, "Field note");
+    setPending(false);
+    if (!result.ok) {
+      setError(result.error);
+      return;
+    }
+    setNote("");
+    setNotice("Field note added to the ticket timeline.");
+    router.refresh();
   };
 
   return (
@@ -64,23 +118,44 @@ export function ActiveJobView({ ticket, point }: { ticket: Ticket; point: WaterP
           {notice}
         </p>
       ) : null}
+      {error ? (
+        <p className="rounded-xl border border-[#f9d4ca] bg-[#fff0ec] px-4 py-3 text-[0.82rem] font-semibold text-[#c8472e]">
+          {error}
+        </p>
+      ) : null}
 
       <div className="grid gap-5 xl:grid-cols-[1.25fr_0.75fr]">
         <div className="space-y-5">
           <Panel title="Photo evidence" subtitle="Before-photo from reporter, after-photo from your field visit">
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
-                <div className="h-48 overflow-hidden rounded-xl border border-line">
-                  <FaultPhoto />
+                <div className="h-48 overflow-hidden rounded-xl border border-line bg-paper">
+                  {ticket.photoUrl ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={ticket.photoUrl}
+                      alt={`Reported fault at ${ticket.pointId}`}
+                      className="h-full w-full object-cover"
+                    />
+                  ) : (
+                    <FaultPhoto />
+                  )}
                 </div>
-                <p className="mt-2 font-mono text-[0.66rem] text-muted">Before · {ticket.created}</p>
+                <p className="mt-2 font-mono text-[0.66rem] text-muted">
+                  {ticket.photoUrl ? `Before · ${ticket.created}` : `No photo attached · ${ticket.created}`}
+                </p>
               </div>
               <div>
                 {afterPhoto ? (
                   <div className="relative h-48 overflow-hidden rounded-xl border border-[#c4ebdc]">
-                    <FaultPhoto variant="fixed" />
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={afterPhoto}
+                      alt={`Repair confirmed at ${ticket.pointId}`}
+                      className="h-full w-full object-cover"
+                    />
                     <span className="absolute bottom-2 left-2 inline-flex items-center gap-1 rounded-full bg-ink/80 px-2.5 py-1 font-mono text-[0.6rem] text-white">
-                      <Icon name="camera" size={11} /> {afterPhoto}
+                      <Icon name="camera" size={11} /> After photo
                     </span>
                   </div>
                 ) : (
@@ -91,25 +166,37 @@ export function ActiveJobView({ ticket, point }: { ticket: Ticket; point: WaterP
                     <span className="mt-3 text-[0.86rem] font-bold text-ink">Attach after-photo</span>
                     <span className="mt-1 text-[0.76rem] text-muted">Show clean water flow at the point</span>
                     <span className="mt-2 font-mono text-[0.62rem] uppercase tracking-[0.08em] text-ocean">
-                      Choose image · UI preview
+                      {pending ? "Uploading…" : "Choose image · max 8 MB"}
                     </span>
-                    <input type="file" accept="image/*" onChange={handlePhoto} className="sr-only" />
+                    <input
+                      ref={fileRef}
+                      type="file"
+                      accept="image/*"
+                      onChange={handlePhoto}
+                      disabled={pending}
+                      className="sr-only"
+                    />
                   </label>
                 )}
                 <p className="mt-2 font-mono text-[0.66rem] text-muted">
-                  {afterPhoto ? "Preview only — no upload occurred" : "After · awaiting photo"}
+                  {afterPhoto ? "Saved to the ticket record" : "After · awaiting photo"}
                 </p>
               </div>
             </div>
           </Panel>
 
-          <Panel title="Repair checklist" subtitle={`${checked.filter(Boolean).length} of ${steps.length} steps marked`}>
+          <Panel
+            title="Repair checklist"
+            subtitle={`${checked.filter(Boolean).length} of ${steps.length} steps marked · personal, not saved to the ticket`}
+          >
             <div className="space-y-2.5">
               {steps.map((step, i) => (
                 <label
                   key={step}
                   className={`flex cursor-pointer items-center gap-3 rounded-xl border px-4 py-3.5 text-[0.86rem] transition-colors ${
-                    checked[i] ? "border-[#c4ebdc] bg-[#f2fbf7] font-semibold text-ink" : "border-line bg-paper text-muted"
+                    checked[i]
+                      ? "border-[#c4ebdc] bg-[#f2fbf7] font-semibold text-ink"
+                      : "border-line bg-paper text-muted"
                   }`}
                 >
                   <input
@@ -125,7 +212,7 @@ export function ActiveJobView({ ticket, point }: { ticket: Ticket; point: WaterP
             </div>
           </Panel>
 
-          <Panel title="Field note & parts" subtitle="Added to the shared ticket timeline in a live app">
+          <Panel title="Field note & parts" subtitle="Written straight to the shared ticket timeline">
             <div className="space-y-4">
               <div>
                 <label htmlFor="field-note" className="block text-[0.8rem] font-bold text-ink">
@@ -139,6 +226,14 @@ export function ActiveJobView({ ticket, point }: { ticket: Ticket; point: WaterP
                   placeholder="e.g. Replaced outlet valve and seal; pressure back to normal."
                   className="mt-1.5 w-full rounded-xl border border-line bg-paper p-3 text-[0.84rem] outline-none focus:border-azure"
                 />
+                <button
+                  type="button"
+                  disabled={pending}
+                  onClick={saveNote}
+                  className="mt-2 inline-flex h-9 items-center gap-1.5 rounded-full border border-ocean/25 bg-mist px-4 text-[0.78rem] font-bold text-ocean hover:bg-ice disabled:opacity-60"
+                >
+                  <Icon name="send" size={14} /> {pending ? "Saving…" : "Save field note"}
+                </button>
               </div>
               <div className="grid gap-3 sm:grid-cols-2">
                 <div className="rounded-xl border border-line bg-paper p-3.5">
@@ -157,48 +252,46 @@ export function ActiveJobView({ ticket, point }: { ticket: Ticket; point: WaterP
         </div>
 
         <div className="space-y-5">
-          <Panel title="Update status" subtitle="Preview the field workflow step by step">
+          <Panel title="Update status" subtitle="Each step is written to the ticket record">
             <div className="space-y-2.5">
               <button
                 type="button"
-                disabled={status !== "assigned"}
-                onClick={() => advance("Arrived on site", "on-site")}
+                disabled={!action || pending || action.to !== "on-site"}
+                onClick={advance}
                 className="flex h-11 w-full items-center justify-center gap-2 rounded-full border border-ocean/25 bg-mist text-[0.84rem] font-bold text-ocean transition-colors hover:bg-ice disabled:cursor-not-allowed disabled:opacity-40"
               >
                 <Icon name="mapPin" size={16} /> Arrived on site
               </button>
               <button
                 type="button"
-                disabled={status !== "on-site"}
-                onClick={() => advance("Repair started", "in-repair")}
+                disabled={!action || pending || action.to !== "in-repair"}
+                onClick={advance}
                 className="flex h-11 w-full items-center justify-center gap-2 rounded-full bg-amber text-[0.84rem] font-bold text-[#422800] transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
               >
                 <Icon name="wrench" size={16} /> Repair started
               </button>
               <button
                 type="button"
-                disabled={status !== "in-repair"}
-                onClick={() => advance("Mark fixed & request verification", "verified")}
+                disabled={!action || pending || action.to !== "verified"}
+                onClick={advance}
                 className="flex h-11 w-full items-center justify-center gap-2 rounded-full bg-mint text-[0.84rem] font-bold text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
               >
                 <Icon name="checkCircle" size={16} /> Mark fixed & request verification
               </button>
             </div>
             <p className="mt-4 rounded-xl bg-paper px-3.5 py-2.5 font-mono text-[0.62rem] leading-[1.6] text-muted">
-              UI preview only · a coordinator verifies the repair before the ticket closes
+              {status === "verified"
+                ? "Repair verified · water flow confirmed at the point"
+                : "Only the next step in the workflow is available"}
             </p>
           </Panel>
 
           <Panel title="Point QR plate" subtitle="Scan to confirm you are at the right water point">
             <div className="flex flex-col items-center gap-3">
               <QrPlate code={point?.qr ?? `PAANI-${ticket.pointId}`} />
-              <button
-                type="button"
-                onClick={() => setNotice("UI preview: camera QR scan would open here.")}
-                className="inline-flex h-10 items-center gap-2 rounded-full border border-line bg-paper px-5 text-[0.8rem] font-bold text-ink hover:bg-mist"
-              >
-                <Icon name="qr" size={15} /> Scan point QR
-              </button>
+              <p className="font-mono text-[0.66rem] text-muted">
+                {point ? `${point.id} · ${point.name}` : ticket.pointName}
+              </p>
             </div>
           </Panel>
 

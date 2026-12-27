@@ -1,14 +1,15 @@
 "use client";
 
-import { useState } from "react";
+import { useActionState, useState } from "react";
 import { Icon } from "@/components/Icons";
 import { PageHeader, Panel, PointStatusBadge, DataTable } from "@/components/app/AppPrimitives";
+import { createOrganisation, type CreateOrgState } from "@/lib/actions/tickets";
 import type { Organisation } from "@/lib/mock-data";
 
 export function OrganisationsView({ organisations }: { organisations: Organisation[] }) {
   const [query, setQuery] = useState("");
   const [showNew, setShowNew] = useState(false);
-  const [created, setCreated] = useState("");
+  const [state, formAction, pending] = useActionState<CreateOrgState, FormData>(createOrganisation, {});
 
   const filtered = organisations.filter((o) =>
     `${o.name} ${o.city} ${o.status}`.toLowerCase().includes(query.toLowerCase())
@@ -33,35 +34,67 @@ export function OrganisationsView({ organisations }: { organisations: Organisati
       />
 
       {showNew ? (
-        <Panel title="New organisation (UI preview)" subtitle="Nothing is saved — this only shows the onboarding layout">
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              setCreated("Preview only: onboarding form submitted. No organisation was created.");
-            }}
-            className="grid gap-4 md:grid-cols-[1fr_1fr_1fr_auto] md:items-end"
-          >
+        <Panel
+          title="New organisation"
+          subtitle={state.id ? `Created ${state.id}` : "Onboard a new water network onto Paani Alert"}
+        >
+          <form action={formAction} className="grid gap-4 md:grid-cols-[1fr_1fr_1fr_auto] md:items-end">
             <div>
-              <label htmlFor="org-name" className="block text-[0.78rem] font-bold text-ink">Organisation name</label>
-              <input id="org-name" required placeholder="e.g. City Water Services" className="mt-1.5 h-10 w-full rounded-xl border border-line bg-paper px-3 text-[0.85rem] outline-none focus:border-azure" />
+              <label htmlFor="org-name" className="block text-[0.78rem] font-bold text-ink">
+                Organisation name
+              </label>
+              <input
+                id="org-name"
+                name="name"
+                required
+                placeholder="e.g. City Water Services"
+                className="mt-1.5 h-10 w-full rounded-xl border border-line bg-paper px-3 text-[0.85rem] outline-none focus:border-azure"
+              />
             </div>
             <div>
-              <label htmlFor="org-type" className="block text-[0.78rem] font-bold text-ink">Type</label>
-              <select id="org-type" className="mt-1.5 h-10 w-full rounded-xl border border-line bg-paper px-3 text-[0.85rem] outline-none focus:border-azure">
+              <label htmlFor="org-type" className="block text-[0.78rem] font-bold text-ink">
+                Type
+              </label>
+              <select
+                id="org-type"
+                name="type"
+                className="mt-1.5 h-10 w-full rounded-xl border border-line bg-paper px-3 text-[0.85rem] outline-none focus:border-azure"
+              >
                 <option>Municipal utility</option>
                 <option>NGO network</option>
                 <option>Community trust</option>
               </select>
             </div>
             <div>
-              <label htmlFor="org-city" className="block text-[0.78rem] font-bold text-ink">City</label>
-              <input id="org-city" required placeholder="e.g. Karachi" className="mt-1.5 h-10 w-full rounded-xl border border-line bg-paper px-3 text-[0.85rem] outline-none focus:border-azure" />
+              <label htmlFor="org-city" className="block text-[0.78rem] font-bold text-ink">
+                City
+              </label>
+              <input
+                id="org-city"
+                name="city"
+                required
+                placeholder="e.g. Karachi"
+                className="mt-1.5 h-10 w-full rounded-xl border border-line bg-paper px-3 text-[0.85rem] outline-none focus:border-azure"
+              />
             </div>
-            <button type="submit" className="h-10 rounded-full bg-coral px-5 text-[0.84rem] font-bold text-white hover:bg-[#e25438]">
-              Preview submit
+            <button
+              type="submit"
+              disabled={pending}
+              className="h-10 rounded-full bg-coral px-5 text-[0.84rem] font-bold text-white hover:bg-[#e25438] disabled:opacity-60"
+            >
+              {pending ? "Creating…" : "Onboard"}
             </button>
           </form>
-          {created ? <p className="mt-4 rounded-xl bg-[#e7f8f1] px-4 py-2.5 text-[0.8rem] font-semibold text-[#0f7c5b]">{created}</p> : null}
+          {state.error ? (
+            <p className="mt-4 rounded-xl border border-[#f9d4ca] bg-[#fff0ec] px-4 py-2.5 text-[0.8rem] font-semibold text-[#c8472e]">
+              {state.error}
+            </p>
+          ) : null}
+          {state.id ? (
+            <p className="mt-4 rounded-xl bg-[#e7f8f1] px-4 py-2.5 text-[0.8rem] font-semibold text-[#0f7c5b]">
+              Organisation saved. It now appears in the directory below.
+            </p>
+          ) : null}
         </Panel>
       ) : null}
 

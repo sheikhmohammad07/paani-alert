@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { AuthFrame } from "@/components/auth/AuthFrame";
 import { Icon, type IconName } from "@/components/Icons";
 import { authClient } from "@/lib/auth/client";
+import { syncProfile } from "@/lib/actions/profile";
 import { roles, type RoleId } from "@/lib/mock-data";
 
 const roleChoices: { id: RoleId; icon: IconName; blurb: string }[] = [
@@ -15,8 +16,6 @@ const roleChoices: { id: RoleId; icon: IconName; blurb: string }[] = [
   { id: "technician", icon: "wrench", blurb: "Work assigned repair jobs and verify fixes" },
   { id: "reporter", icon: "camera", blurb: "Report faults by QR or map and follow progress" },
 ];
-
-const SIGNUP_PROFILE_KEY = "paani.signup-profile";
 
 export default function SignupPage() {
   const router = useRouter();
@@ -46,14 +45,13 @@ export default function SignupPage() {
       setError(error.message ?? "Could not create the account. Try a different email.");
       return;
     }
-    // Stash the chosen role/organisation until the profile row is written on first sign-in.
+    // Persist the chosen role, organisation, and name onto the workspace
+    // profile so dashboards immediately reflect the right persona.
     try {
-      localStorage.setItem(
-        SIGNUP_PROFILE_KEY,
-        JSON.stringify({ role: selected, org, name: name.trim() })
-      );
+      await syncProfile({ role: selected, organisationName: org, name: name.trim() });
     } catch {
-      // storage unavailable — role sync is best-effort
+      // Profile sync is best-effort — the account is already created and the
+      // profile falls back to the reporter role on first sign-in.
     }
     router.push(roles.find((r) => r.id === selected)?.home ?? "/app");
     router.refresh();

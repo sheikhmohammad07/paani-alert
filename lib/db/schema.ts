@@ -82,6 +82,7 @@ export const tickets = pgTable(
     reporterPhone: text("reporter_phone"),
     note: text("note"),
     photoUrl: text("photo_url"),
+    afterPhotoUrl: text("after_photo_url"),
     geminiSuggestion: text("gemini_suggestion"),
     geminiConfidence: integer("gemini_confidence"),
     parts: text("parts"),

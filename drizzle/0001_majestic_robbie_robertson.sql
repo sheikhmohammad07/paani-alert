@@ -1,0 +1,1 @@
+ALTER TABLE "tickets" ADD COLUMN "after_photo_url" text;
