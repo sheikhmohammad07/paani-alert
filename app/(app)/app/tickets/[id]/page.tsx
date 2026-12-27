@@ -4,6 +4,7 @@ import { TicketDetailView } from "@/components/app/TicketDetailView";
 import { tickets } from "@/lib/mock-data";
 
 export function generateStaticParams() {
+  if (tickets.length === 0) return [{ id: "__placeholder__" }];
   return tickets.map((t) => ({ id: t.id }));
 }
 

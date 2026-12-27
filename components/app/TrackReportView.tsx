@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useState } from "react";
 import Link from "next/link";
@@ -7,14 +7,14 @@ import { StatusPill } from "@/components/ui";
 import { PageHeader, Panel, FaultPhoto, Avatar, PointStatusBadge } from "@/components/app/AppPrimitives";
 import { statusMeta, tickets } from "@/lib/mock-data";
 
-export function TrackReportView({ initialTicket = "PA-2481" }: { initialTicket?: string }) {
-  const validInitial = tickets.some((t) => t.id.toLowerCase() === initialTicket.toLowerCase())
+export function TrackReportView({ initialTicket = "" }: { initialTicket?: string }) {
+  const validInitial = initialTicket && tickets.some((t) => t.id.toLowerCase() === initialTicket.toLowerCase())
     ? initialTicket.toUpperCase()
-    : "PA-2481";
+    : "";
   const [query, setQuery] = useState(validInitial);
   const [activeId, setActiveId] = useState(validInitial);
   const [searched, setSearched] = useState(false);
-  const ticket = tickets.find((t) => t.id.toLowerCase() === activeId.trim().toLowerCase());
+  const ticket = activeId ? tickets.find((t) => t.id.toLowerCase() === activeId.trim().toLowerCase()) : null;
 
   const lookup = (e: React.FormEvent) => {
     e.preventDefault();
@@ -25,7 +25,7 @@ export function TrackReportView({ initialTicket = "PA-2481" }: { initialTicket?:
   return (
     <div className="space-y-7">
       <PageHeader
-        eyebrow="Reporter · Track a repair"
+        eyebrow="Reporter Â· Track a repair"
         title="Follow your report until it is fixed"
         description="Enter your ticket ID to see where your water point fault stands, who is working on it, and the verification photo."
         actions={
@@ -38,14 +38,14 @@ export function TrackReportView({ initialTicket = "PA-2481" }: { initialTicket?:
         }
       />
 
-      <Panel title="Look up a ticket" subtitle="Try one of the demo IDs below">
+      <Panel title="Look up a ticket" subtitle="Enter the ticket ID you received after reporting">
         <form onSubmit={lookup} className="flex flex-col gap-3 sm:flex-row">
           <div className="relative flex-1">
             <Icon name="search" size={17} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-ocean" />
             <input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="e.g. PA-2481"
+              placeholder="e.g. PA-0001"
               aria-label="Ticket ID"
               className="h-12 w-full rounded-full border border-line bg-paper pl-11 pr-4 font-mono text-[0.9rem] font-bold uppercase text-ink outline-none focus:border-azure"
             />
@@ -57,39 +57,45 @@ export function TrackReportView({ initialTicket = "PA-2481" }: { initialTicket?:
             Track ticket <Icon name="arrowRight" size={15} />
           </button>
         </form>
-        <div className="mt-4 flex flex-wrap items-center gap-2">
-          <span className="font-mono text-[0.64rem] uppercase tracking-[0.08em] text-muted">Demo IDs:</span>
-          {tickets.map((t) => (
-            <button
-              key={t.id}
-              type="button"
-              onClick={() => {
-                setQuery(t.id);
-                setActiveId(t.id);
-                setSearched(false);
-              }}
-              className={`rounded-full border px-3 py-1 font-mono text-[0.68rem] font-bold transition-colors ${
-                activeId === t.id
-                  ? "border-ink bg-ink text-white"
-                  : "border-line bg-white text-ocean hover:bg-mist"
-              }`}
-            >
-              {t.id}
-            </button>
-          ))}
-        </div>
+        {tickets.length > 0 ? (
+          <div className="mt-4 flex flex-wrap items-center gap-2">
+            <span className="font-mono text-[0.64rem] uppercase tracking-[0.08em] text-muted">Recent tickets:</span>
+            {tickets.slice(0, 6).map((t) => (
+              <button
+                key={t.id}
+                type="button"
+                onClick={() => {
+                  setQuery(t.id);
+                  setActiveId(t.id);
+                  setSearched(false);
+                }}
+                className={`rounded-full border px-3 py-1 font-mono text-[0.68rem] font-bold transition-colors ${
+                  activeId === t.id
+                    ? "border-ink bg-ink text-white"
+                    : "border-line bg-white text-ocean hover:bg-mist"
+                }`}
+              >
+                {t.id}
+              </button>
+            ))}
+          </div>
+        ) : (
+          <p className="mt-4 text-[0.8rem] text-muted">No tickets yet. When a report is submitted, you can track it here.</p>
+        )}
       </Panel>
 
       {!ticket ? (
-        <div className="rounded-[20px] border border-[#f9d4ca] bg-[#fff0ec] p-7 text-center">
-          <span className="mx-auto grid h-12 w-12 place-items-center rounded-xl bg-coral text-white">
-            <Icon name="alert" size={22} />
+        <div className="rounded-[20px] border border-line bg-white p-7 text-center">
+          <span className="mx-auto grid h-12 w-12 place-items-center rounded-xl bg-mist text-ocean">
+            <Icon name={searched && activeId ? "alert" : "search"} size={22} />
           </span>
           <h2 className="mt-4 font-display text-[1.2rem] font-bold text-ink">
-            {searched ? `No demo ticket matches "${activeId || "—"}"` : "Enter a ticket ID to begin"}
+            {searched && activeId ? `No ticket found for "${activeId}"` : "Enter a ticket ID to begin"}
           </h2>
           <p className="mt-2 text-[0.86rem] text-muted">
-            Pick one of the illustrative IDs above to preview the reporter tracking view.
+            {searched && activeId
+              ? "Check the ID and try again."
+              : "Your ticket ID is shown after you submit a fault report."}
           </p>
         </div>
       ) : (
@@ -99,7 +105,7 @@ export function TrackReportView({ initialTicket = "PA-2481" }: { initialTicket?:
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <p className="font-mono text-[0.68rem] uppercase tracking-[0.1em] text-sky">
-                    {ticket.id} · {ticket.zone}
+                    {ticket.id} Â· {ticket.zone}
                   </p>
                   <h2 className="mt-2 font-display text-[1.6rem] font-bold">
                     {ticket.category} at {ticket.pointId}
@@ -164,7 +170,7 @@ export function TrackReportView({ initialTicket = "PA-2481" }: { initialTicket?:
                 &ldquo;{ticket.note}&rdquo;
               </p>
               <p className="mt-3 text-[0.8rem] text-muted">
-                {ticket.pointName} · {ticket.pointId}
+                {ticket.pointName} Â· {ticket.pointId}
               </p>
               <div className="mt-2.5"><PointStatusBadge status={ticket.status === "verified" ? "Flowing" : "In repair"} /></div>
             </Panel>
@@ -183,18 +189,20 @@ export function TrackReportView({ initialTicket = "PA-2481" }: { initialTicket?:
                   A coordinator is reviewing your report and will assign a technician shortly.
                 </p>
               )}
-              <div className="mt-3 rounded-xl border border-sky/30 bg-ice p-3.5 text-[0.8rem] text-ink">
-                <span className="inline-flex items-center gap-1.5 font-bold text-ocean">
-                  <Icon name="sparkles" size={14} /> Gemini preview
-                </span>
-                <p className="mt-1">{ticket.gemini} · {ticket.confidence}% match</p>
-              </div>
+              {ticket.gemini ? (
+                <div className="mt-3 rounded-xl border border-sky/30 bg-ice p-3.5 text-[0.8rem] text-ink">
+                  <span className="inline-flex items-center gap-1.5 font-bold text-ocean">
+                    <Icon name="sparkles" size={14} /> Gemini preview
+                  </span>
+                  <p className="mt-1">{ticket.gemini} Â· {ticket.confidence}% match</p>
+                </div>
+              ) : null}
             </Panel>
 
-            <Panel title="Need help?" subtitle="Illustrative support links">
+            <Panel title="Need help?" subtitle="Support contacts">
               <div className="space-y-2.5 text-[0.82rem]">
                 <p className="flex items-center gap-2.5 rounded-xl border border-line bg-paper px-4 py-3 text-ink">
-                  <Icon name="phone" size={16} className="text-ocean" /> Saylani helpline · 0800-00000
+                  <Icon name="phone" size={16} className="text-ocean" /> Helpline Â· Add contact number
                 </p>
                 <p className="flex items-center gap-2.5 rounded-xl border border-line bg-paper px-4 py-3 text-ink">
                   <Icon name="mail" size={16} className="text-ocean" /> support@paanialert.org

@@ -70,23 +70,30 @@ export default function AllTicketsPage() {
           </div>
         }
       >
-        <DataTable
-          headers={["Ticket", "Water point", "Fault", "Status", "Assignee", "Open", "Target"]}
-          rows={rows.map((t) => [
-            <Link key="id" href={`/app/tickets/${t.id}`} className="font-mono font-bold text-ocean hover:underline">{t.id}</Link>,
-            <span key="p"><span className="block font-bold">{t.pointId}</span><span className="block text-[0.72rem] text-muted">{t.zone}</span></span>,
-            <span key="f">{t.category}</span>,
-            <PointStatusBadge key="s" status={statusMeta[t.status].label} />,
-            t.assignee ? (
-              <span key="a" className="flex items-center gap-2">
-                <Avatar initials={tickets.find((x) => x.assignee === t.assignee)?.assignee ? t.assignee.split(" ").map((p) => p[0]).join("") : "RA"} tone="bg-ocean text-white" size="sm" />
-                {t.assignee}
-              </span>
-            ) : <span key="a" className="text-coral">Unassigned</span>,
-            <span key="o" className="font-mono">{t.elapsed}</span>,
-            <span key="t" className={`font-mono ${t.sla === "Overdue" ? "font-bold text-coral" : "text-muted"}`}>{t.sla}</span>,
-          ])}
-        />
+        {rows.length === 0 ? (
+          <div className="px-6 py-14 text-center">
+            <p className="font-display text-[1.1rem] font-bold text-ink">No tickets yet</p>
+            <p className="mt-2 text-[0.86rem] text-muted">Fault reports will appear here once the first ticket is created.</p>
+          </div>
+        ) : (
+          <DataTable
+            headers={["Ticket", "Water point", "Fault", "Status", "Assignee", "Open", "Target"]}
+            rows={rows.map((t) => [
+              <Link key="id" href={`/app/tickets/${t.id}`} className="font-mono font-bold text-ocean hover:underline">{t.id}</Link>,
+              <span key="p"><span className="block font-bold">{t.pointId}</span><span className="block text-[0.72rem] text-muted">{t.zone}</span></span>,
+              <span key="f">{t.category}</span>,
+              <PointStatusBadge key="s" status={statusMeta[t.status].label} />,
+              t.assignee ? (
+                <span key="a" className="flex items-center gap-2">
+                  <Avatar initials={t.assignee.split(" ").map((p) => p[0]).join("")} tone="bg-ocean text-white" size="sm" />
+                  {t.assignee}
+                </span>
+              ) : <span key="a" className="text-coral">Unassigned</span>,
+              <span key="o" className="font-mono">{t.elapsed}</span>,
+              <span key="t" className={`font-mono ${t.sla === "Overdue" ? "font-bold text-coral" : "text-muted"}`}>{t.sla}</span>,
+            ])}
+          />
+        )}
       </Panel>
     </div>
   );
