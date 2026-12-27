@@ -112,7 +112,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <Icon name="arrowUpRight" size={15} />
         </Link>
         <p className="mt-2 px-3 font-mono text-[0.6rem] text-white/30">
-          UI prototype Â· Demo data
+          Neon Auth · Neon Postgres
         </p>
       </div>
     </div>
@@ -235,7 +235,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <main className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-7 sm:px-7 sm:py-9">
           {children}
           <p className="mt-10 border-t border-line pt-5 font-mono text-[0.64rem] uppercase tracking-[0.08em] text-muted/60">
-            Paani Alert · UI preview · No backend connected
+            Paani Alert · Live records from Neon Postgres
           </p>
         </main>
       </div>

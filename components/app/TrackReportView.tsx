@@ -5,20 +5,31 @@ import Link from "next/link";
 import { Icon } from "@/components/Icons";
 import { StatusPill } from "@/components/ui";
 import { PageHeader, Panel, FaultPhoto, Avatar, PointStatusBadge } from "@/components/app/AppPrimitives";
-import { statusMeta, tickets } from "@/lib/mock-data";
+import { statusMeta, type Ticket } from "@/lib/mock-data";
+import { findTicket } from "@/lib/actions/tickets";
 
-export function TrackReportView({ initialTicket = "" }: { initialTicket?: string }) {
-  const validInitial = initialTicket && tickets.some((t) => t.id.toLowerCase() === initialTicket.toLowerCase())
-    ? initialTicket.toUpperCase()
-    : "";
-  const [query, setQuery] = useState(validInitial);
-  const [activeId, setActiveId] = useState(validInitial);
-  const [searched, setSearched] = useState(false);
-  const ticket = activeId ? tickets.find((t) => t.id.toLowerCase() === activeId.trim().toLowerCase()) : null;
+export function TrackReportView({
+  initialTicket = "",
+  initialData = null,
+  recent = [],
+}: {
+  initialTicket?: string;
+  initialData?: Ticket | null;
+  recent?: Ticket[];
+}) {
+  const [query, setQuery] = useState(initialTicket.toUpperCase());
+  const [ticket, setTicket] = useState<Ticket | null>(initialData);
+  const [searched, setSearched] = useState(Boolean(initialTicket));
+  const [looking, setLooking] = useState(false);
 
-  const lookup = (e: React.FormEvent) => {
+  const lookup = async (e: React.FormEvent) => {
     e.preventDefault();
-    setActiveId(query.trim().toUpperCase());
+    const id = query.trim();
+    if (!id) return;
+    setLooking(true);
+    const found = await findTicket(id);
+    setLooking(false);
+    setTicket(found);
     setSearched(true);
   };
 
@@ -52,25 +63,26 @@ export function TrackReportView({ initialTicket = "" }: { initialTicket?: string
           </div>
           <button
             type="submit"
-            className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-ink px-7 text-[0.88rem] font-bold text-white hover:bg-ocean"
+            disabled={looking}
+            className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-ink px-7 text-[0.88rem] font-bold text-white hover:bg-ocean disabled:cursor-not-allowed disabled:opacity-60"
           >
-            Track ticket <Icon name="arrowRight" size={15} />
+            {looking ? "Looking up…" : "Track ticket"} <Icon name="arrowRight" size={15} />
           </button>
         </form>
-        {tickets.length > 0 ? (
+        {recent.length > 0 ? (
           <div className="mt-4 flex flex-wrap items-center gap-2">
             <span className="font-mono text-[0.64rem] uppercase tracking-[0.08em] text-muted">Recent tickets:</span>
-            {tickets.slice(0, 6).map((t) => (
+            {recent.map((t) => (
               <button
                 key={t.id}
                 type="button"
                 onClick={() => {
                   setQuery(t.id);
-                  setActiveId(t.id);
+                  setTicket(t);
                   setSearched(false);
                 }}
                 className={`rounded-full border px-3 py-1 font-mono text-[0.68rem] font-bold transition-colors ${
-                  activeId === t.id
+                  query.trim().toUpperCase() === t.id
                     ? "border-ink bg-ink text-white"
                     : "border-line bg-white text-ocean hover:bg-mist"
                 }`}
@@ -87,13 +99,15 @@ export function TrackReportView({ initialTicket = "" }: { initialTicket?: string
       {!ticket ? (
         <div className="rounded-[20px] border border-line bg-white p-7 text-center">
           <span className="mx-auto grid h-12 w-12 place-items-center rounded-xl bg-mist text-ocean">
-            <Icon name={searched && activeId ? "alert" : "search"} size={22} />
+            <Icon name={searched && query.trim() ? "alert" : "search"} size={22} />
           </span>
           <h2 className="mt-4 font-display text-[1.2rem] font-bold text-ink">
-            {searched && activeId ? `No ticket found for "${activeId}"` : "Enter a ticket ID to begin"}
+            {searched && query.trim()
+              ? `No ticket found for "${query.trim().toUpperCase()}"`
+              : "Enter a ticket ID to begin"}
           </h2>
           <p className="mt-2 text-[0.86rem] text-muted">
-            {searched && activeId
+            {searched && query.trim()
               ? "Check the ID and try again."
               : "Your ticket ID is shown after you submit a fault report."}
           </p>

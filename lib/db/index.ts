@@ -1,4 +1,6 @@
 import { Pool } from "pg";
+import { drizzle } from "drizzle-orm/node-postgres";
+import * as schema from "./schema";
 
 /**
  * Shared Postgres pool for server components, route handlers, and server
@@ -16,3 +18,5 @@ export const pool =
 if (process.env.NODE_ENV !== "production") {
   globalForDb.dbPool = pool;
 }
+
+export const db = drizzle(pool, { schema });

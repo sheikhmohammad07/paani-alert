@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Icon } from "@/components/Icons";
 import { StatusPill } from "@/components/ui";
 import { PageHeader, Panel, Avatar, FaultPhoto, QrPlate, PointStatusBadge } from "@/components/app/AppPrimitives";
-import { statusMeta, technicians, waterPoints, type Ticket, type TicketStatus } from "@/lib/mock-data";
+import { statusMeta, type Technician, type Ticket, type TicketStatus, type WaterPoint } from "@/lib/mock-data";
 
 const nextStatus: Record<TicketStatus, TicketStatus> = {
   new: "triage",
@@ -16,13 +16,19 @@ const nextStatus: Record<TicketStatus, TicketStatus> = {
   verified: "verified",
 };
 
-export function TicketDetailView({ ticket }: { ticket: Ticket }) {
+export function TicketDetailView({
+  ticket,
+  point,
+  technicians,
+}: {
+  ticket: Ticket;
+  point: WaterPoint | null;
+  technicians: Technician[];
+}) {
   const [status, setStatus] = useState<TicketStatus>(ticket.status);
   const [assignee, setAssignee] = useState<string | null>(ticket.assignee);
   const [note, setNote] = useState("");
   const [notice, setNotice] = useState("");
-  const point = waterPoints.find((p) => p.id === ticket.pointId);
-
   const previewAction = (label: string) => {
     if (status !== "verified") {
       setStatus(nextStatus[status]);

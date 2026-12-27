@@ -1,23 +1,25 @@
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
+import { ScreenSkeleton } from "@/components/app/Loading";
 import { TicketDetailView } from "@/components/app/TicketDetailView";
-import { tickets } from "@/lib/mock-data";
-
-export function generateStaticParams() {
-  if (tickets.length === 0) return [{ id: "__placeholder__" }];
-  return tickets.map((t) => ({ id: t.id }));
-}
+import { getTicket, getWaterPoint, listTechnicians } from "@/lib/db/queries";
 
 async function TicketDetail({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const ticket = tickets.find((t) => t.id === id);
+  const ticket = await getTicket(id);
   if (!ticket) notFound();
-  return <TicketDetailView ticket={ticket} />;
+
+  const [point, technicians] = await Promise.all([
+    getWaterPoint(ticket.pointId),
+    listTechnicians(),
+  ]);
+
+  return <TicketDetailView ticket={ticket} point={point} technicians={technicians} />;
 }
 
 export default function TicketDetailPage({ params }: { params: Promise<{ id: string }> }) {
   return (
-    <Suspense fallback={<div className="h-64 animate-pulse rounded-[22px] border border-line bg-white" />}>
+    <Suspense fallback={<ScreenSkeleton />}>
       <TicketDetail params={params} />
     </Suspense>
   );
