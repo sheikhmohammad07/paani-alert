@@ -3,21 +3,13 @@
 import { useState } from "react";
 import { Icon } from "@/components/Icons";
 import { PageHeader, Panel, PointStatusBadge, DataTable, Avatar } from "@/components/app/AppPrimitives";
-import { roles, type DirectoryUser, type Organisation } from "@/lib/mock-data";
+import { roles, type DirectoryUser } from "@/lib/mock-data";
 
 const rolesFilter = ["All roles", ...roles.filter((r) => r.id !== "reporter").map((r) => r.label)];
 
-export function UsersDirectoryView({
-  users,
-  organisations,
-}: {
-  users: DirectoryUser[];
-  organisations: Organisation[];
-}) {
+export function UsersDirectoryView({ users }: { users: DirectoryUser[] }) {
   const [role, setRole] = useState("All roles");
   const [query, setQuery] = useState("");
-  const [inviteOpen, setInviteOpen] = useState(false);
-  const [invited, setInvited] = useState("");
 
   const rows = users.filter((u) => {
     const matchesRole = role === "All roles" || u.role === role;
@@ -31,54 +23,7 @@ export function UsersDirectoryView({
         eyebrow="Super Admin · Identity"
         title="User directory"
         description="Everyone with access to Paani Alert across organisations, coordinators, technicians, and reporters."
-        actions={
-          <button
-            type="button"
-            onClick={() => setInviteOpen((v) => !v)}
-            className="inline-flex h-10 items-center gap-2 rounded-full bg-ink px-5 text-[0.85rem] font-bold text-white hover:bg-ocean"
-          >
-            {inviteOpen ? "Close invite" : "Invite a user"}
-            <Icon name="send" size={15} />
-          </button>
-        }
       />
-
-      {inviteOpen ? (
-        <Panel title="Invite a user (UI preview)" subtitle="No invitation is sent — preview only">
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              setInvited("Preview only: invitation would be queued here.");
-            }}
-            className="grid gap-4 md:grid-cols-[1fr_1fr_1fr_auto] md:items-end"
-          >
-            <div>
-              <label htmlFor="inv-email" className="block text-[0.78rem] font-bold text-ink">Email</label>
-              <input id="inv-email" type="email" required placeholder="name@organisation.org" className="mt-1.5 h-10 w-full rounded-xl border border-line bg-paper px-3 text-[0.85rem] outline-none focus:border-azure" />
-            </div>
-            <div>
-              <label htmlFor="inv-role" className="block text-[0.78rem] font-bold text-ink">Role</label>
-              <select id="inv-role" className="mt-1.5 h-10 w-full rounded-xl border border-line bg-paper px-3 text-[0.85rem] outline-none focus:border-azure">
-                {rolesFilter.slice(1).map((r) => <option key={r}>{r}</option>)}
-              </select>
-            </div>
-            <div>
-              <label htmlFor="inv-org" className="block text-[0.78rem] font-bold text-ink">Organisation</label>
-              <select id="inv-org" className="mt-1.5 h-10 w-full rounded-xl border border-line bg-paper px-3 text-[0.85rem] outline-none focus:border-azure">
-                {organisations.length === 0 ? (
-                  <option>No organisations yet</option>
-                ) : (
-                  organisations.map((o) => <option key={o.name}>{o.name}</option>)
-                )}
-              </select>
-            </div>
-            <button type="submit" className="h-10 rounded-full bg-coral px-5 text-[0.84rem] font-bold text-white hover:bg-[#e25438]">
-              Preview invite
-            </button>
-          </form>
-          {invited ? <p className="mt-4 rounded-xl bg-[#e7f8f1] px-4 py-2.5 text-[0.8rem] font-semibold text-[#0f7c5b]">{invited}</p> : null}
-        </Panel>
-      ) : null}
 
       <Panel
         title={`Users (${rows.length})`}

@@ -261,7 +261,9 @@ export function HeroVisual() {
         </div>
       </div>
 
-      <DemoNote className="mt-4 text-center text-white/45">Illustrative demo data · UI concept</DemoNote>
+      <DemoNote className="mt-4 text-center text-white/45">
+        Illustrative figures · sample ticket layout
+      </DemoNote>
     </div>
   );
 }

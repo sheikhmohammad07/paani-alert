@@ -118,8 +118,6 @@ export const statusMeta: Record<TicketStatus, { label: string; tone: "alert" | "
   verified: { label: "Verified", tone: "done" },
 };
 
-export const tickets: Ticket[] = [];
-
 export type WaterPoint = {
   id: string;
   zone: string;
@@ -131,8 +129,6 @@ export type WaterPoint = {
   qr: string;
 };
 
-export const waterPoints: WaterPoint[] = [];
-
 export type Technician = {
   initials: string;
   name: string;
@@ -142,8 +138,6 @@ export type Technician = {
   status: string;
   phone: string;
 };
-
-export const technicians: Technician[] = [];
 
 export type Organisation = {
   name: string;
@@ -156,8 +150,6 @@ export type Organisation = {
   joined: string;
 };
 
-export const organisations: Organisation[] = [];
-
 export type DirectoryUser = {
   name: string;
   email: string;
@@ -166,8 +158,6 @@ export type DirectoryUser = {
   status: string;
   last: string;
 };
-
-export const directoryUsers: DirectoryUser[] = [];
 
 export type NotificationItem = {
   id: number;
@@ -178,10 +168,6 @@ export type NotificationItem = {
   unread: boolean;
 };
 
-export const notifications: NotificationItem[] = [];
-
 export type FaultBreakdownItem = { label: string; count: number; pct: number; color: string };
-export const faultBreakdown: FaultBreakdownItem[] = [];
 
 export type ZonePerformance = { zone: string; points: number; open: number; median: string; online: string };
-export const zonesPerformance: ZonePerformance[] = [];

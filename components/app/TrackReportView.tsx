@@ -36,7 +36,7 @@ export function TrackReportView({
   return (
     <div className="space-y-7">
       <PageHeader
-        eyebrow="Reporter Â· Track a repair"
+        eyebrow="Reporter · Track a repair"
         title="Follow your report until it is fixed"
         description="Enter your ticket ID to see where your water point fault stands, who is working on it, and the verification photo."
         actions={
@@ -119,7 +119,7 @@ export function TrackReportView({
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <p className="font-mono text-[0.68rem] uppercase tracking-[0.1em] text-sky">
-                    {ticket.id} Â· {ticket.zone}
+                    {ticket.id} · {ticket.zone}
                   </p>
                   <h2 className="mt-2 font-display text-[1.6rem] font-bold">
                     {ticket.category} at {ticket.pointId}
@@ -184,7 +184,7 @@ export function TrackReportView({
                 &ldquo;{ticket.note}&rdquo;
               </p>
               <p className="mt-3 text-[0.8rem] text-muted">
-                {ticket.pointName} Â· {ticket.pointId}
+                {ticket.pointName} · {ticket.pointId}
               </p>
               <div className="mt-2.5"><PointStatusBadge status={ticket.status === "verified" ? "Flowing" : "In repair"} /></div>
             </Panel>
@@ -206,9 +206,9 @@ export function TrackReportView({
               {ticket.gemini ? (
                 <div className="mt-3 rounded-xl border border-sky/30 bg-ice p-3.5 text-[0.8rem] text-ink">
                   <span className="inline-flex items-center gap-1.5 font-bold text-ocean">
-                    <Icon name="sparkles" size={14} /> Gemini preview
+                    <Icon name="sparkles" size={14} /> Gemini suggestion
                   </span>
-                  <p className="mt-1">{ticket.gemini} Â· {ticket.confidence}% match</p>
+                  <p className="mt-1">{ticket.gemini} · {ticket.confidence}% match</p>
                 </div>
               ) : null}
             </Panel>
@@ -216,7 +216,7 @@ export function TrackReportView({
             <Panel title="Need help?" subtitle="Support contacts">
               <div className="space-y-2.5 text-[0.82rem]">
                 <p className="flex items-center gap-2.5 rounded-xl border border-line bg-paper px-4 py-3 text-ink">
-                  <Icon name="phone" size={16} className="text-ocean" /> Helpline Â· Add contact number
+                  <Icon name="phone" size={16} className="text-ocean" /> Helpline · Add contact number
                 </p>
                 <p className="flex items-center gap-2.5 rounded-xl border border-line bg-paper px-4 py-3 text-ink">
                   <Icon name="mail" size={16} className="text-ocean" /> support@paanialert.org

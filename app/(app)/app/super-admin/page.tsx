@@ -3,7 +3,9 @@ import { Suspense } from "react";
 import { Icon } from "@/components/Icons";
 import { PageHeader, Panel, StatCard, PointStatusBadge } from "@/components/app/AppPrimitives";
 import { ScreenSkeleton } from "@/components/app/Loading";
-import { getStats, listHighPriorityTickets, listOrganisations } from "@/lib/db/queries";
+import { getStats, listDemoRequests, listHighPriorityTickets, listOrganisations } from "@/lib/db/queries";
+import { requireRole, ROUTE_ROLES } from "@/lib/db/guards";
+import { relativeTime } from "@/lib/format";
 
 export default function SuperAdminOverviewPage() {
   return (
@@ -14,10 +16,12 @@ export default function SuperAdminOverviewPage() {
 }
 
 async function SuperAdminOverview() {
-  const [stats, organisations, attention] = await Promise.all([
+  await requireRole(...ROUTE_ROLES.superAdmin);
+  const [stats, organisations, attention, requests] = await Promise.all([
     getStats(),
     listOrganisations(),
     listHighPriorityTickets(),
+    listDemoRequests(5),
   ]);
 
   const services = [
@@ -183,6 +187,55 @@ async function SuperAdminOverview() {
           </div>
         </Panel>
       </div>
+
+      <Panel
+        title="Walkthrough requests"
+        subtitle="Submitted from the public request-a-demo page"
+        padded={false}
+      >
+        {requests.length === 0 ? (
+          <div className="px-5 py-10 text-center">
+            <p className="text-[0.9rem] font-bold text-ink">No requests yet</p>
+            <p className="mt-1 text-[0.8rem] text-muted">
+              Anyone who books a walkthrough from the marketing site lands here.
+            </p>
+          </div>
+        ) : (
+          <div className="divide-y divide-line">
+            {requests.map((r) => (
+              <div
+                key={r.id}
+                className="flex flex-wrap items-center justify-between gap-3 px-5 py-4"
+              >
+                <div className="flex items-center gap-3">
+                  <span className="grid h-10 w-10 place-items-center rounded-xl bg-mist text-ocean">
+                    <Icon name="mail" size={18} />
+                  </span>
+                  <div>
+                    <p className="text-[0.9rem] font-bold text-ink">{r.name}</p>
+                    <p className="font-mono text-[0.66rem] text-muted">
+                      {r.email} · {r.organisation ?? "Organisation not given"}
+                    </p>
+                  </div>
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  {r.interests.slice(0, 2).map((interest) => (
+                    <span
+                      key={interest}
+                      className="rounded-full border border-line bg-paper px-2.5 py-1 text-[0.68rem] font-semibold text-muted"
+                    >
+                      {interest}
+                    </span>
+                  ))}
+                  <span className="font-mono text-[0.68rem] text-muted">
+                    {relativeTime(r.createdAt)}
+                  </span>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </Panel>
     </div>
   );
 }

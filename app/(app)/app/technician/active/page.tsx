@@ -5,6 +5,7 @@ import { PageHeader } from "@/components/app/AppPrimitives";
 import { ScreenSkeleton } from "@/components/app/Loading";
 import { ActiveJobView } from "@/components/app/ActiveJobView";
 import { getActiveTechnicianJob, getWaterPoint } from "@/lib/db/queries";
+import { requireRole, ROUTE_ROLES } from "@/lib/db/guards";
 import { getSessionProfile } from "@/lib/db/session";
 
 export default function ActiveJobPage() {
@@ -16,6 +17,7 @@ export default function ActiveJobPage() {
 }
 
 async function ActiveJob() {
+  await requireRole(...ROUTE_ROLES.technician);
   const session = await getSessionProfile();
   const ticket = session ? await getActiveTechnicianJob(session.user.id) : null;
 

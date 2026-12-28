@@ -86,6 +86,13 @@ export function isTimelineStepTitle(title: string): boolean {
   return TIMELINE_STEPS.some((step) => step.title === title);
 }
 
+/** Display name of an organisation, for profile and settings screens. */
+export async function getOrganisationName(id: string | null): Promise<string | null> {
+  if (!id) return null;
+  return (await one<{ name: string }>(`select name from organisations where id = $1 limit 1`, [id]))
+    ?.name ?? null;
+}
+
 export type TicketActivity = {
   title: string;
   detail: string;
@@ -462,6 +469,51 @@ export async function listOrganisations(): Promise<Organisation[]> {
 }
 
 // ---------------------------------------------------------------------------
+// Demo requests (marketing "book a walkthrough" form)
+// ---------------------------------------------------------------------------
+
+export type DemoRequest = {
+  id: number;
+  name: string;
+  email: string;
+  organisation: string | null;
+  points: string | null;
+  interests: string[];
+  notes: string | null;
+  createdAt: Date;
+};
+
+export async function listDemoRequests(limit = 8): Promise<DemoRequest[]> {
+  const list = await rows<{
+    id: number;
+    name: string;
+    email: string;
+    organisation: string | null;
+    points: string | null;
+    interests: string[] | null;
+    notes: string | null;
+    created_at: Date;
+  }>(
+    `select id, name, email, organisation, points, interests, notes, created_at
+       from demo_requests
+      order by created_at desc
+      limit $1`,
+    [limit]
+  );
+
+  return list.map((r) => ({
+    id: r.id,
+    name: r.name,
+    email: r.email,
+    organisation: r.organisation,
+    points: r.points,
+    interests: r.interests ?? [],
+    notes: r.notes,
+    createdAt: r.created_at,
+  }));
+}
+
+// ---------------------------------------------------------------------------
 // Aggregates
 // ---------------------------------------------------------------------------
 
@@ -478,6 +530,7 @@ export type PlatformStats = {
   totalOrgs: number;
   totalZones: number;
   totalTechnicians: number;
+  totalUsers: number;
 };
 
 export async function getStats(): Promise<PlatformStats> {
@@ -504,10 +557,11 @@ export async function getStats(): Promise<PlatformStats> {
               (count(*) filter (where status = 'Flowing'))::int as online
          from water_points`
     ),
-    one<{ orgs: number; zones: number; technicians: number }>(
+    one<{ orgs: number; zones: number; technicians: number; users: number }>(
       `select (select count(*) from organisations)::int as orgs,
               (select count(distinct zone) from water_points)::int as zones,
-              (select count(*) from profiles where role = 'technician')::int as technicians`
+              (select count(*) from profiles where role = 'technician')::int as technicians,
+              (select count(*) from profiles)::int as users`
     ),
     one<{ median: number | null }>(
       `select (percentile_cont(0.5) within group
@@ -529,6 +583,7 @@ export async function getStats(): Promise<PlatformStats> {
     totalOrgs: platformRow?.orgs ?? 0,
     totalZones: platformRow?.zones ?? 0,
     totalTechnicians: platformRow?.technicians ?? 0,
+    totalUsers: platformRow?.users ?? 0,
   };
 }
 

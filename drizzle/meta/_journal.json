@@ -15,6 +15,20 @@
       "when": 1798401649079,
       "tag": "0001_majestic_robbie_robertson",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798404438747,
+      "tag": "0002_true_mongoose",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1798435869226,
+      "tag": "0003_wise_johnny_blaze",
+      "breakpoints": true
     }
   ]
 }

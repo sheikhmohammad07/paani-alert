@@ -2,22 +2,22 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { Icon, type IconName } from "@/components/Icons";
 import { Logo } from "@/components/Logo";
 import { Avatar } from "@/components/app/AppPrimitives";
 import { SignOutButton } from "@/components/app/SignOutButton";
-import { getRole, roles, type RoleId } from "@/lib/mock-data";
+import { getRole, type RoleId } from "@/lib/mock-data";
 
 type NavItem = { label: string; href: string; icon: IconName };
 
-export function roleFromPath(pathname: string): RoleId {
-  if (pathname.startsWith("/app/super-admin")) return "super-admin";
-  if (pathname.startsWith("/app/manager")) return "manager";
-  if (pathname.startsWith("/app/coordinator")) return "coordinator";
-  if (pathname.startsWith("/app/technician")) return "technician";
-  return "reporter";
-}
+/** The signed-in member, resolved from their Neon Auth session. */
+export type ShellUser = {
+  name: string;
+  email: string;
+  initials: string;
+  role: RoleId;
+};
 
 const commonNav: NavItem[] = [
   { label: "Water points", href: "/app/water-points", icon: "mapPin" },
@@ -59,18 +59,19 @@ const roleHomeNav: NavItem = { label: "Role workspace", href: "/app", icon: "gri
 
 export function AppShell({
   children,
+  user,
   badge = null,
 }: {
   children: React.ReactNode;
+  /** The signed-in member, resolved on the server from their session. */
+  user: ShellUser;
   /** Unread-notification dot, streamed in as a server component. */
   badge?: React.ReactNode;
 }) {
   const pathname = usePathname();
-  const router = useRouter();
-  const [switcherOpen, setSwitcherOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
 
-  const roleId = roleFromPath(pathname);
+  const roleId = user.role;
   const role = getRole(roleId);
   const nav = navByRole[roleId];
 
@@ -93,10 +94,10 @@ export function AppShell({
           Role workspace
         </p>
         <div className="mt-2 flex items-center gap-2.5 rounded-xl border border-white/12 bg-white/6 px-3 py-2.5">
-          <Avatar initials={role.initials} tone="bg-sky/20 text-sky" size="sm" />
+          <Avatar initials={user.initials} tone="bg-sky/20 text-sky" size="sm" />
           <div className="min-w-0">
             <p className="truncate text-[0.8rem] font-bold">{role.label}</p>
-            <p className="truncate font-mono text-[0.6rem] text-white/45">{role.user}</p>
+            <p className="truncate font-mono text-[0.6rem] text-white/45">{user.name}</p>
           </div>
         </div>
       </div>
@@ -169,65 +170,6 @@ export function AppShell({
           </div>
 
           <div className="flex items-center gap-2 sm:gap-3">
-            <div className="hidden items-center gap-2 rounded-xl border border-line bg-white px-3 py-2 text-muted xl:flex">
-              <Icon name="search" size={15} />
-              <input
-                type="search"
-                placeholder="Search tickets, points, people"
-                aria-label="Search (UI preview)"
-                className="w-52 bg-transparent text-[0.8rem] text-ink outline-none placeholder:text-muted/60"
-              />
-              <span className="rounded border border-line px-1 font-mono text-[0.6rem]">âŒ˜K</span>
-            </div>
-
-            {/* Role switcher */}
-            <div className="relative">
-              <button
-                type="button"
-                onClick={() => setSwitcherOpen((v) => !v)}
-                aria-expanded={switcherOpen}
-                className="flex h-9 items-center gap-2 rounded-xl border border-line bg-white px-3 text-[0.78rem] font-bold text-ink transition-colors hover:bg-mist"
-              >
-                <span className="hidden sm:inline">Switch role</span>
-                <Icon name="chevronDown" size={14} className="text-ocean" />
-              </button>
-              {switcherOpen ? (
-                <>
-                  <button
-                    type="button"
-                    aria-label="Close role switcher"
-                    onClick={() => setSwitcherOpen(false)}
-                    className="fixed inset-0 z-40 cursor-default"
-                  />
-                  <div className="absolute right-0 z-50 mt-2 w-72 overflow-hidden rounded-2xl border border-line bg-white p-2 shadow-[0_22px_60px_-24px_rgba(4,43,56,0.4)]">
-                    <p className="px-3 py-2 font-mono text-[0.62rem] uppercase tracking-[0.1em] text-muted">
-                      Preview as another role
-                    </p>
-                    {roles.map((r) => (
-                      <button
-                        key={r.id}
-                        type="button"
-                        onClick={() => {
-                          setSwitcherOpen(false);
-                          router.push(r.home);
-                        }}
-                        className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition-colors ${
-                          r.id === roleId ? "bg-mist" : "hover:bg-paper"
-                        }`}
-                      >
-                        <Avatar initials={r.initials} tone={r.accent} size="sm" />
-                        <span className="min-w-0 flex-1">
-                          <span className="block text-[0.82rem] font-bold text-ink">{r.label}</span>
-                          <span className="block truncate text-[0.7rem] text-muted">{r.user}</span>
-                        </span>
-                        {r.id === roleId ? <Icon name="check" size={15} className="text-ocean" /> : null}
-                      </button>
-                    ))}
-                  </div>
-                </>
-              ) : null}
-            </div>
-
             <Link
               href="/app/notifications"
               className="relative grid h-9 w-9 place-items-center rounded-xl border border-line bg-white text-ink transition-colors hover:bg-mist"
@@ -237,8 +179,15 @@ export function AppShell({
               {badge}
             </Link>
 
-            <Link href="/app/settings" className="flex items-center gap-2.5" aria-label="Account settings">
-              <Avatar initials={role.initials} tone={role.accent} size="sm" />
+            <Link
+              href="/app/settings"
+              className="flex items-center gap-2.5 rounded-xl border border-line bg-white px-2 py-1.5 transition-colors hover:bg-mist"
+              aria-label="Account settings"
+            >
+              <Avatar initials={user.initials} tone={role.accent} size="sm" />
+              <span className="hidden max-w-[150px] truncate text-[0.78rem] font-bold text-ink sm:inline">
+                {user.name}
+              </span>
             </Link>
           </div>
         </header>

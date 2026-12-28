@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useActionState, useState } from "react";
 import { Icon } from "@/components/Icons";
+import { requestDemo, type DemoRequestState } from "@/lib/actions/demo";
 
 const interests = [
   "QR + map fault reporting",
@@ -10,8 +11,10 @@ const interests = [
   "Gemini photo suggestion",
 ];
 
+const initial: DemoRequestState = { ok: false, error: "" };
+
 export function DemoForm() {
-  const [submitted, setSubmitted] = useState(false);
+  const [state, formAction, pending] = useActionState(requestDemo, initial);
   const [name, setName] = useState("");
   const [orgType, setOrgType] = useState("Saylani water points");
   const [chosen, setChosen] = useState<string[]>([
@@ -24,19 +27,20 @@ export function DemoForm() {
       prev.includes(item) ? prev.filter((x) => x !== item) : [...prev, item]
     );
 
-  if (submitted) {
+  if (state.ok) {
+    const org = state.organisation || orgType;
     return (
       <div className="rounded-[24px] border border-[#c4ebdc] bg-[#f2fbf7] p-8 text-center sm:p-10">
         <span className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-mint text-white">
           <Icon name="checkCircle" size={28} />
         </span>
         <h3 className="mt-6 font-display text-[1.6rem] font-bold text-ink">
-          Preview received, {name || "friend"}.
+          Thanks, {state.name || "friend"}.
         </h3>
         <p className="mx-auto mt-3 max-w-md text-[0.92rem] leading-[1.75] text-muted">
-          This is a UI-only demo form, so nothing was sent to a server. In a live version,
-          this is where the Paani Alert team would follow up about a{" "}
-          <strong className="font-bold text-ink">{orgType}</strong> walkthrough.
+          Your walkthrough request is saved. The Paani Alert team will follow up about a{" "}
+          <strong className="font-bold text-ink">{org}</strong> walkthrough at the email you
+          left above.
         </p>
         {chosen.length ? (
           <div className="mt-6 flex flex-wrap justify-center gap-2">
@@ -52,10 +56,10 @@ export function DemoForm() {
         ) : null}
         <button
           type="button"
-          onClick={() => setSubmitted(false)}
+          onClick={() => window.location.reload()}
           className="mt-8 inline-flex items-center gap-2 rounded-full border border-line bg-white px-5 py-2.5 text-[0.85rem] font-bold text-ink transition-colors hover:bg-paper"
         >
-          Back to the form <Icon name="arrowRight" size={15} />
+          Send another request <Icon name="arrowRight" size={15} />
         </button>
       </div>
     );
@@ -63,10 +67,7 @@ export function DemoForm() {
 
   return (
     <form
-      onSubmit={(e) => {
-        e.preventDefault();
-        setSubmitted(true);
-      }}
+      action={formAction}
       className="rounded-[24px] border border-line bg-white p-6 shadow-[0_24px_60px_-44px_rgba(4,43,56,0.45)] sm:p-8"
     >
       <div className="flex items-center justify-between gap-3 border-b border-line pb-5">
@@ -147,6 +148,9 @@ export function DemoForm() {
         <legend className="text-[0.8rem] font-bold text-ink">
           What would you like to see?
         </legend>
+        {chosen.map((item) => (
+          <input key={item} type="hidden" name="interests" value={item} />
+        ))}
         <div className="mt-3 grid gap-2 sm:grid-cols-2">
           {interests.map((item) => {
             const checked = chosen.includes(item);
@@ -192,15 +196,22 @@ export function DemoForm() {
       <div className="mt-7 flex flex-col gap-3 border-t border-line pt-6 sm:flex-row sm:items-center sm:justify-between">
         <p className="flex items-center gap-2 font-mono text-[0.66rem] text-muted">
           <Icon name="shield" size={14} className="text-mint" />
-          UI preview · No data is transmitted
+          Stored in Neon Postgres · used only to arrange the walkthrough
         </p>
         <button
           type="submit"
-          className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-coral px-6 text-[0.9rem] font-bold text-white transition-colors hover:bg-[#e25438] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-azure"
+          disabled={pending}
+          className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-coral px-6 text-[0.9rem] font-bold text-white transition-colors hover:bg-[#e25438] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-azure disabled:cursor-not-allowed disabled:opacity-60"
         >
-          Preview request <Icon name="send" size={16} />
+          {pending ? "Sending…" : "Request the walkthrough"}{" "}
+          <Icon name="send" size={16} />
         </button>
       </div>
+      {!state.ok && state.error ? (
+        <p className="mt-4 rounded-xl border border-[#f9d4ca] bg-[#fff0ec] px-4 py-3 text-[0.8rem] font-semibold text-[#c8472e]">
+          {state.error}
+        </p>
+      ) : null}
     </form>
   );
 }

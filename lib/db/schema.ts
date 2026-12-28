@@ -3,6 +3,7 @@ import {
   boolean,
   index,
   integer,
+  jsonb,
   pgSequence,
   pgTable,
   text,
@@ -16,6 +17,17 @@ import {
  * Auth users/sessions live in the `neon_auth` schema (Managed Better Auth);
  * `profiles` links an auth user to their workspace role.
  */
+
+export const demoRequests = pgTable("demo_requests", {
+  id: bigserial("id", { mode: "number" }).primaryKey(),
+  name: text("name").notNull(),
+  email: text("email").notNull(),
+  organisation: text("organisation"),
+  points: text("points"),
+  interests: text("interests").array().notNull().default([]),
+  notes: text("notes"),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
 
 export const organisations = pgTable("organisations", {
   id: text("id").primaryKey(),
@@ -38,6 +50,8 @@ export const profiles = pgTable(
       onDelete: "set null",
     }),
     zone: text("zone"),
+    phone: text("phone"),
+    preferences: jsonb("preferences").$type<Record<string, boolean>>().notNull().default({}),
     status: text("status").notNull().default("Active"),
     lastActiveAt: timestamp("last_active_at", { withTimezone: true }).notNull().defaultNow(),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),

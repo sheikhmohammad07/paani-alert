@@ -24,6 +24,11 @@ function cloudinaryConfigured(): boolean {
   return Boolean(process.env.CLOUDINARY_CLOUD_NAME && process.env.CLOUDINARY_UPLOAD_PRESET);
 }
 
+/** True when fault photos go to Cloudinary; false means the local `.uploads/` fallback. */
+export function photoStorageConfigured(): boolean {
+  return cloudinaryConfigured();
+}
+
 function extensionFor(mimeType: string): string {
   switch (mimeType) {
     case "image/png":

@@ -459,7 +459,7 @@ export function ReportFormView({
             </div>
           </Panel>
 
-          <Panel title="Follow it after reporting" subtitle="Track status without signing in">
+          <Panel title="Follow it after reporting" subtitle="Look up any ticket from your workspace">
             <Link
               href="/app/track"
               className="flex items-center justify-between rounded-xl border border-line bg-paper px-4 py-3 text-[0.84rem] font-bold text-ink hover:bg-mist"

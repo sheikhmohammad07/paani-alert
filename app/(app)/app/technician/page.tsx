@@ -4,6 +4,7 @@ import { Icon } from "@/components/Icons";
 import { PageHeader, Panel, StatCard, FaultPhoto, PointStatusBadge } from "@/components/app/AppPrimitives";
 import { ScreenSkeleton } from "@/components/app/Loading";
 import { getTechnicianStats, listTechnicianJobs } from "@/lib/db/queries";
+import { requireRole, ROUTE_ROLES } from "@/lib/db/guards";
 import { getSessionProfile } from "@/lib/db/session";
 import { formatDuration } from "@/lib/format";
 import { statusMeta } from "@/lib/mock-data";
@@ -17,6 +18,7 @@ export default function TechnicianJobsPage() {
 }
 
 async function TechnicianJobs() {
+  await requireRole(...ROUTE_ROLES.technician);
   const session = await getSessionProfile();
   const userId = session?.user.id ?? "";
 

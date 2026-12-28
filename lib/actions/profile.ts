@@ -18,6 +18,9 @@ export type ProfileSyncResult = { ok: boolean; error?: string };
 /**
  * Writes the role, organisation, and name chosen at sign-up onto the workspace
  * profile. Called once from the signup screen; safe to call again (it upserts).
+ *
+ * The role only sticks on the first write — afterwards only a super-admin may
+ * change it, so a signed-in member cannot promote their own account.
  */
 export async function syncProfile(input: {
   role?: string;
@@ -28,7 +31,18 @@ export async function syncProfile(input: {
   const user = await getSessionUser();
   if (!user) return { ok: false, error: "Sign in to save your profile." };
 
-  const role = VALID_ROLES.includes(input.role as RoleId) ? (input.role as RoleId) : "reporter";
+  const existing = await pool.query<{ role: string }>(
+    `select role from profiles where user_id = $1`,
+    [user.id]
+  );
+  const currentRole = existing.rows[0]?.role as RoleId | undefined;
+  const callerIsSuperAdmin = currentRole === "super-admin";
+
+  const requestedRole = VALID_ROLES.includes(input.role as RoleId)
+    ? (input.role as RoleId)
+    : "reporter";
+  const role = currentRole && !callerIsSuperAdmin ? currentRole : requestedRole;
+
   const organisationName = input.organisationName?.trim();
   const organisationId = organisationName ? await ensureOrganisation(organisationName) : null;
   const name = input.name?.trim() || user.name || user.email;
@@ -50,36 +64,33 @@ export async function syncProfile(input: {
   return { ok: true };
 }
 
-/** Profile edits made from the settings screen. */
+/** Profile edits made from the settings screen. Never touches the role. */
 export async function updateProfile(input: {
   name?: string;
-  role?: string;
   zone?: string;
-  organisationName?: string;
+  phone?: string;
+  preferences?: Record<string, boolean>;
 }): Promise<ProfileSyncResult> {
   const user = await getSessionUser();
   if (!user) return { ok: false, error: "Sign in to save your profile." };
 
-  const role = VALID_ROLES.includes(input.role as RoleId) ? (input.role as RoleId) : null;
-  const organisationId = input.organisationName?.trim()
-    ? await ensureOrganisation(input.organisationName.trim())
-    : null;
+  const name = input.name?.trim().slice(0, 120) || null;
+  const zone = input.zone?.trim().slice(0, 60) || null;
+  const phone = input.phone?.trim().slice(0, 40) || null;
+  const preferences =
+    input.preferences && typeof input.preferences === "object"
+      ? JSON.stringify(input.preferences)
+      : null;
 
   await pool.query(
     `update profiles
         set name = coalesce($2, name),
-            role = coalesce($3, role),
-            zone = coalesce($4, zone),
-            organisation_id = coalesce($5, organisation_id),
+            zone = coalesce($3, zone),
+            phone = coalesce($4, phone),
+            preferences = coalesce($5::jsonb, preferences),
             last_active_at = now()
       where user_id = $1`,
-    [
-      user.id,
-      input.name?.trim().slice(0, 120) || null,
-      role,
-      input.zone?.trim() || null,
-      organisationId,
-    ]
+    [user.id, name, zone, phone, preferences]
   );
 
   revalidatePath("/app", "layout");

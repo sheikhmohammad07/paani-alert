@@ -102,8 +102,8 @@ async function WorkspaceHub() {
           <div className="mt-5">
             <h2 className="font-display text-[1.2rem] font-bold text-ink">Reporter quick flow</h2>
             <p className="mt-2 text-[0.86rem] leading-[1.7] text-muted">
-              Jump directly to the QR / map reporting screen with photo upload and fault
-              suggestion preview.
+              Jump directly to the QR / map reporting screen with photo upload and an
+              optional Gemini fault suggestion.
             </p>
           </div>
           <Link

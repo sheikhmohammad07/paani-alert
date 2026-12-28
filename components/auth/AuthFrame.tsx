@@ -56,7 +56,7 @@ export function AuthFrame({
 
         <div className="relative flex items-center justify-between border-t border-white/12 pt-6 font-mono text-[0.68rem] uppercase tracking-[0.08em] text-white/45">
           <span>Saylani first · City ready</span>
-          <span>UI prototype</span>
+          <span>Reports · Repairs · Insights</span>
         </div>
       </div>
 
@@ -80,7 +80,7 @@ export function AuthFrame({
         </div>
 
         <p className="text-center font-mono text-[0.64rem] uppercase tracking-[0.08em] text-muted/60">
-          Paani Alert · UI-only authentication preview
+          Paani Alert · Secured by Neon Auth
         </p>
       </div>
     </div>

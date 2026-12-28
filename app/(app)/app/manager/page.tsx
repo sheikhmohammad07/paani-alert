@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { Icon } from "@/components/Icons";
 import { PageHeader, Panel, StatCard, DataTable, PointStatusBadge } from "@/components/app/AppPrimitives";
 import { ScreenSkeleton } from "@/components/app/Loading";
+import { requireRole, ROUTE_ROLES } from "@/lib/db/guards";
 import {
   getFaultBreakdown,
   getRepairTrend,
@@ -21,6 +22,7 @@ export default function ManagerInsightsPage() {
 }
 
 async function ManagerInsights() {
+  await requireRole(...ROUTE_ROLES.manager);
   const [stats, breakdown, zones, trend, repeats] = await Promise.all([
     getStats(),
     getFaultBreakdown(),

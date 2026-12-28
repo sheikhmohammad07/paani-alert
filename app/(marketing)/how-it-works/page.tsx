@@ -261,7 +261,7 @@ export default function HowItWorksPage() {
               Want to walk through a live example of the ticket flow?
             </p>
             <ButtonLink href="/#preview" variant="coral" icon="arrowRight">
-              Try the interactive preview
+              Walk the interactive product tour
             </ButtonLink>
           </div>
         </div>

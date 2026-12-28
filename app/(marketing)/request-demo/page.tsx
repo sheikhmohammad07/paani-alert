@@ -7,7 +7,7 @@ import { Eyebrow } from "@/components/ui";
 export const metadata: Metadata = {
   title: "Request a demo",
   description:
-    "Explore Paani Alert for Saylani water points or city water services. UI preview of a demo request form.",
+    "Explore Paani Alert for Saylani water points or city water services, and book a walkthrough of the reporting-to-repair workflow.",
 };
 
 const expectations = [
@@ -72,11 +72,12 @@ export default function RequestDemoPage() {
 
             <div className="mt-9 rounded-2xl border border-line bg-white p-5">
               <p className="font-mono text-[0.65rem] uppercase tracking-[0.1em] text-ocean">
-                Note on this build
+                What happens to your details
               </p>
               <p className="mt-2 text-[0.84rem] leading-[1.7] text-muted">
-                This is the marketing UI for Paani Alert. The form below is interactive but
-                does not submit to a backend — no contact details are stored or sent.
+                The form saves your request straight to the Paani Alert workspace, where the
+                team picks it up to arrange the walkthrough. Nothing is shared with third
+                parties.
               </p>
             </div>
           </div>

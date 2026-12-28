@@ -8,7 +8,7 @@ const columns = [
     links: [
       { label: "How it works", href: "/how-it-works" },
       { label: "Features", href: "/features" },
-      { label: "Report flow preview", href: "/#preview" },
+      { label: "Product tour", href: "/#preview" },
       { label: "FAQ", href: "/#faq" },
     ],
   },
@@ -69,7 +69,7 @@ export function SiteFooter() {
         </div>
 
         <div className="flex flex-col gap-4 pt-7 text-[0.8rem] text-white/45 sm:flex-row sm:items-center sm:justify-between">
-          <p>© 2026 Paani Alert. A concept for reliable water service.</p>
+          <p>© 2026 Paani Alert. Built for reliable water service.</p>
           <p className="font-mono text-[0.7rem] uppercase tracking-[0.08em]">
             Saylani first · City ready
           </p>

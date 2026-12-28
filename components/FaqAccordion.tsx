@@ -30,7 +30,7 @@ const faqs = [
   },
   {
     q: "What about areas with weak mobile signal?",
-    a: "The field flow is designed for low-connectivity conditions: capture the photo and report details on the device, then send when the connection returns. This site is a UI concept preview of that experience.",
+    a: "The field flow is designed for low-connectivity conditions: capture the photo and report details on the device, then send when the connection returns — so a weak signal never stops a report from being filed.",
   },
 ];
 

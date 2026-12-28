@@ -156,7 +156,7 @@ export function StatusPill({
 
 export function DemoNote({
   className = "",
-  children = "Illustrative demo data",
+  children = "Illustrative figures · sample ticket",
 }: {
   className?: string;
   children?: ReactNode;

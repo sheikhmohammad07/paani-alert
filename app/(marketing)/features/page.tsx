@@ -125,7 +125,7 @@ export default function FeaturesPage() {
             </div>
             <div className="mt-7">
               <ButtonLink href="/#preview" variant="primary" icon="arrowRight">
-                See the suggestion in the preview
+                See the suggestion in the product tour
               </ButtonLink>
             </div>
           </div>
